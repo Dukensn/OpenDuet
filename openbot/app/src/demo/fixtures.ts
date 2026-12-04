@@ -54,6 +54,37 @@ const channel = {
   busy: false,
 };
 
+const demoRoutine = (
+  id: string,
+  schedule: string,
+  instruction: string,
+  lastStatus: "succeeded" | null,
+  nextInHours: number,
+) => ({
+  id,
+  agentId: "openduet",
+  schedule,
+  timezone: "Europe/Paris",
+  instruction,
+  channel: { id: "demo-channel", name: "Everything", gone: false },
+  enabled: true,
+  nextRunAt: new Date(Date.now() + nextInHours * 3_600_000).toISOString(),
+  lastRun: lastStatus ? { status: lastStatus, at: hoursAgo(9) } : null,
+});
+
+const demoSkill = (slug: string, title: string, summary: string) => ({
+  id: `skill-${slug}`,
+  slug,
+  ownerUserId: "demo-user",
+  title,
+  summary,
+  instructions: summary,
+  origin: "user",
+  installedBy: "demo-user",
+  grantedTo: ["openduet"],
+  tools: [],
+});
+
 const task = (
   id: string,
   title: string,
@@ -126,6 +157,86 @@ export const demoRoutes: DemoRoute[] = [
     respond: () => ({ channels: [channel], nextCursor: null }),
   },
   { path: "/api/channels/demo-channel", respond: () => ({ channel }) },
+  {
+    path: "/api/routines",
+    respond: () => ({
+      routines: [
+        demoRoutine("r1", "0 8 * * 1-5", "Préparer mon briefing du matin : emails importants et rendez-vous du jour.", "succeeded", 15),
+        demoRoutine("r2", "0 17 * * 5", "Résumer les demandes clients de la semaine et les devis en attente.", null, 72),
+      ],
+      sweep: { lastSweptAt: hoursAgo(0.1), working: true },
+    }),
+  },
+  {
+    path: "/api/plugins",
+    respond: () => ({
+      catalogue: [],
+      servers: [],
+      skills: [
+        demoSkill("devis", "Rédiger un devis", "Prépare un devis à partir d'une demande client."),
+        demoSkill("relance", "Relancer un client", "Écrit une relance polie pour une facture ou un devis sans réponse."),
+      ],
+      botsMayCallBack: true,
+      redirectUri: null,
+      composioConfigured: false,
+      authorizesPerAction: false,
+    }),
+  },
+  {
+    path: "/api/settings/instructions",
+    respond: () => ({
+      instructions:
+        "Réponds toujours en français, avec un ton chaleureux et professionnel. Tutoie les clients seulement s'ils te tutoient.",
+    }),
+  },
+  { method: "POST", path: "/api/channels/morning-brief", respond: () => ({}) },
+  {
+    path: /^\/api\/channels\/demo-task-[^/]+$/,
+    respond: ({ url }) => {
+      const id = url.pathname.split("demo-task-")[1];
+      const t = tasks.find((x) => x.id === id) ?? tasks[0];
+      return {
+        channel: {
+          ...channel,
+          id: t.channelId,
+          threadId: t.threadId,
+          name: t.title,
+          summary: t.title,
+          taskId: t.id,
+        },
+      };
+    },
+  },
+  {
+    path: /^\/api\/openduet\/tasks\/[^/]+\/report$/,
+    respond: ({ url }) => ({ report: {
+      taskId: url.pathname.split("/")[4],
+      entries: [
+        {
+          kind: "update",
+          id: "u1",
+          text: "J'ai lu le message et préparé un brouillon de réponse.",
+          at: hoursAgo(2),
+        },
+        {
+          kind: "update",
+          id: "u2",
+          text: "Il me manque le prix à indiquer : peux-tu me le donner ?",
+          at: hoursAgo(1),
+        },
+      ],
+      resources: [
+        {
+          kind: "email",
+          id: "e1",
+          from: "Marie Dupont",
+          subject: "Demande de devis",
+          at: hoursAgo(20),
+          link: null,
+        },
+      ],
+    } }),
+  },
   { path: "/api/openduet/tasks", respond: () => ({ tasks }) },
   {
     path: /^\/api\/openduet\/tasks\/[^/]+$/,
