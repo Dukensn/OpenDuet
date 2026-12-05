@@ -60,13 +60,13 @@ describe("deployment configuration", () => {
     expect(config.singleUser).toBe(false);
     expect(config.auth).toBeUndefined();
     expect(config.organizationAuthUrl).toBe("https://openbot.company.example");
-    expect(config.runtime.intelligence.apiKey).toBe("tenant-api-key");
+    expect(config.runtime.intelligence?.apiKey).toBe("tenant-api-key");
   });
-  test("resolves the Intelligence runtime, which is the only runtime", () => {
+  test("keeps optional Intelligence settings when a deployment still sets them", () => {
     const config = loadConfig(baseEnvironment);
 
     expect(config.runtime).toEqual({
-      mode: "intelligence",
+      mode: "local",
       durableHistory: true,
       intelligence: {
         apiUrl: "http://localhost:7100",
@@ -99,21 +99,20 @@ describe("deployment configuration", () => {
     expect(config.auth).toBeUndefined();
   });
 
-  // The product does not have a mode without Intelligence, so each of these is a refusal to boot
-  // rather than a degraded capability. Named individually because a deployment that sets three of
-  // four is the likeliest real mistake, and the message has to say which one is missing.
+  // Optional now, but all or nothing: three of four set is the likeliest real mistake, and the
+  // message has to say which one is missing.
   test.each([
     "INTELLIGENCE_API_URL",
     "INTELLIGENCE_GATEWAY_WS_URL",
     "INTELLIGENCE_API_KEY",
-  ])("refuses to start when %s is missing", (name) => {
+  ])("refuses to start when only %s is missing", (name) => {
     const environment: Record<string, string | undefined> = {
       ...baseEnvironment,
     };
     delete environment[name];
 
     expect(() => loadConfig(environment)).toThrow(
-      `CopilotKit Intelligence is required and is not configured. Missing: ${name}`,
+      `CopilotKit Intelligence is partly configured. Set all three of its values, or none. Missing: ${name}`,
     );
   });
 
@@ -125,11 +124,8 @@ describe("deployment configuration", () => {
 
     const config = loadConfig(environment);
 
-    if (config.runtime.mode !== "intelligence") {
-      throw new Error("expected the Intelligence runtime");
-    }
-    expect(config.runtime.intelligence.licenseToken).toBeUndefined();
-    expect(config.runtime.intelligence.apiKey).toBe(
+    expect(config.runtime.intelligence?.licenseToken).toBeUndefined();
+    expect(config.runtime.intelligence?.apiKey).toBe(
       baseEnvironment.INTELLIGENCE_API_KEY,
     );
   });
@@ -140,23 +136,20 @@ describe("deployment configuration", () => {
       COPILOTKIT_LICENSE_TOKEN: "self-hosted-licence",
     });
 
-    if (config.runtime.mode !== "intelligence") {
-      throw new Error("expected the Intelligence runtime");
-    }
-    expect(config.runtime.intelligence.licenseToken).toBe(
+    expect(config.runtime.intelligence?.licenseToken).toBe(
       "self-hosted-licence",
     );
   });
 
-  test("refuses to start when Intelligence is absent entirely, rather than degrading", () => {
-    expect(() =>
-      loadConfig({
-        DATABASE_URL: baseEnvironment.DATABASE_URL,
-        KEY_ENCRYPTION_KEY: baseEnvironment.KEY_ENCRYPTION_KEY,
-        MANAGED_AGENT_AG_UI_URL: baseEnvironment.MANAGED_AGENT_AG_UI_URL,
-        MANAGED_AGENT_TOKEN: baseEnvironment.MANAGED_AGENT_TOKEN,
-      }),
-    ).toThrow("CopilotKit Intelligence is required and is not configured");
+  test("starts without Intelligence at all: conversations live in Postgres", () => {
+    const config = loadConfig({
+      DATABASE_URL: baseEnvironment.DATABASE_URL,
+      KEY_ENCRYPTION_KEY: baseEnvironment.KEY_ENCRYPTION_KEY,
+      MANAGED_AGENT_AG_UI_URL: baseEnvironment.MANAGED_AGENT_AG_UI_URL,
+      MANAGED_AGENT_TOKEN: baseEnvironment.MANAGED_AGENT_TOKEN,
+      OPENBOT_SINGLE_USER: "true",
+    });
+    expect(config.runtime).toEqual({ mode: "local", durableHistory: true });
   });
 
   test("rejects incomplete OAuth client configuration", () => {

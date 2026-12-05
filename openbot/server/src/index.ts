@@ -100,6 +100,7 @@ import {
   summariseClaimedChannels,
 } from "./channels/summary";
 import { createThreadIdentity } from "./channels/thread-identity";
+import { createThreadReader } from "./channels/thread-status";
 import { createChannelTitler } from "./channels/titler";
 import { headlessComponentCatalog } from "./components/headless";
 import { createSandboxedStore } from "./components/sandboxed";
@@ -363,18 +364,25 @@ const learningSettingsStore = createLearningSettingsStore(
   database,
   config.learning,
 );
+/*
+ * CopilotKit Intelligence is optional now: conversations live in Postgres. These leftovers (the
+ * Learning probe, the entitlement line and the self-host banner) only run when a deployment still
+ * configures it, and are off otherwise.
+ */
+const intelligenceSettings = config.runtime.intelligence;
 // Its own client, like the self-host banner's: the constructor opens nothing.
-const learningProbeIntelligence = createIntelligenceClient(
-  config.runtime.intelligence,
-);
+const learningProbeIntelligence = intelligenceSettings
+  ? createIntelligenceClient(intelligenceSettings)
+  : undefined;
 /*
  * Who can create the `openbot` container here: never the runtime key. A service token the operator
  * configured (local evaluation installs), or a CopilotKit CLI login on this machine, which is what a
  * laptop running `bun run start` has. Neither, and the log and Admin say exactly what to run instead.
  */
 const learningApiOrigin = (() => {
+  if (!intelligenceSettings) return undefined;
   try {
-    return intelligenceApiOrigin(config.runtime.intelligence.apiUrl);
+    return intelligenceApiOrigin(intelligenceSettings.apiUrl);
   } catch {
     return undefined;
   }
@@ -383,10 +391,12 @@ const learningCanCreate =
   learningApiOrigin !== undefined &&
   (config.learningSetup !== undefined || cliLoginPresent());
 const learningAutoAssign = createLearningAutoAssign({
-  enabled: config.learningAutoAssign,
+  enabled: config.learningAutoAssign && learningProbeIntelligence !== undefined,
   store: learningSettingsStore,
-  probe: (containerId) =>
-    probeLearningContainer(learningProbeIntelligence, containerId),
+  probe: async (containerId) =>
+    learningProbeIntelligence
+      ? probeLearningContainer(learningProbeIntelligence, containerId)
+      : "unavailable",
   ...(learningApiOrigin
     ? { instructions: learningSetupInstructions(learningApiOrigin) }
     : {}),
@@ -399,8 +409,8 @@ const learningAutoAssign = createLearningAutoAssign({
             nonInteractive: true,
             key: keyIntelligence(
               learningApiOrigin,
-              config.runtime.intelligence.apiKey,
-              config.runtime.intelligence.gatewayWsUrl,
+              intelligenceSettings?.apiKey ?? "",
+              intelligenceSettings?.gatewayWsUrl ?? "",
             ),
             cliLogin: cliLoginPresent(),
             ...(config.learningSetup
@@ -2524,15 +2534,20 @@ auditRoutineStore(routineStore, bootAuditStore);
 
 // Asked only whether this deployment pays for Intelligence, for the self-host banner. Its own client
 // rather than the runtime's, the same as the thread reader: the constructor opens nothing.
-const selfHostBannerIntelligence = createIntelligenceClient(
-  config.runtime.intelligence,
-);
+const selfHostBannerIntelligence = intelligenceSettings
+  ? createIntelligenceClient(intelligenceSettings)
+  : undefined;
+const intelligenceEntitlements = () =>
+  selfHostBannerIntelligence
+    ? selfHostBannerIntelligence.getRuntimeEntitlements()
+    : Promise.reject(new Error("CopilotKit Intelligence is not configured."));
 
 // Said once, at boot, whether Intelligence will let this deployment use what it is licensed for. A
 // self-hosted Intelligence without a licence refuses memory quietly; this is the line that says why.
-void reportIntelligenceEntitlement({
-  entitlements: () => selfHostBannerIntelligence.getRuntimeEntitlements(),
-});
+if (selfHostBannerIntelligence)
+  void reportIntelligenceEntitlement({
+    entitlements: intelligenceEntitlements,
+  });
 
 const identityGithubCallback =
   config.githubApp && config.publicUrl
@@ -2583,7 +2598,7 @@ const app = createApp(
   // the source, which is the part a rebuild would otherwise have owned.
   sandboxedStore,
   // How a thread that has no channel is named, so the direct Bot chat is in the same namespace.
-  threadIdentity,
+  { ...threadIdentity, reader: createThreadReader(routineIntelligence) },
   // Who has signed in, and what an administrator may do about them.
   peopleStore,
   // The enterprise identity providers registered here. Read as facts about the deployment rather
@@ -2730,7 +2745,7 @@ const app = createApp(
         },
         credentials: credentialStore,
         modelCheckAtBoot,
-        entitlements: () => selfHostBannerIntelligence.getRuntimeEntitlements(),
+        entitlements: intelligenceEntitlements,
         plugins: pluginStore,
         primaryBot: primaryBotIdOf(
           tenantPackage.agents.map((agent) => agent.id),
@@ -2775,8 +2790,9 @@ const app = createApp(
     },
   },
   createSelfHostBanner({
-    enabled: config.selfHostBanner,
-    entitlements: () => selfHostBannerIntelligence.getRuntimeEntitlements(),
+    // The CopilotKit offer banner: off without Intelligence, which is every Amend3 deployment.
+    enabled: config.selfHostBanner && selfHostBannerIntelligence !== undefined,
+    entitlements: intelligenceEntitlements,
   }),
 
   identityStore,
