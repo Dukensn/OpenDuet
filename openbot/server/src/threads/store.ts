@@ -171,7 +171,9 @@ export function createThreadStore(database: Database) {
         .where(
           and(
             eq(chatThreads.ownerUserId, params.userId),
-            params.agentId ? eq(chatThreads.agentId, params.agentId) : undefined,
+            params.agentId
+              ? eq(chatThreads.agentId, params.agentId)
+              : undefined,
             params.includeArchived ? undefined : isNull(chatThreads.archivedAt),
           ),
         )
@@ -302,7 +304,8 @@ export function createThreadStore(database: Database) {
           ),
         })
         .returning({ runId: chatThreadLocks.runId });
-      if (taken.length === 0) throw new ThreadLockConflictError(params.threadId);
+      if (taken.length === 0)
+        throw new ThreadLockConflictError(params.threadId);
       return { threadId: params.threadId, runId: params.runId };
     },
 

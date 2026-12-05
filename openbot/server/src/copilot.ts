@@ -1,17 +1,13 @@
 import type { Message, RunAgentInput } from "@ag-ui/client";
 import { type AbstractAgent, HttpAgent } from "@ag-ui/client";
 import type { BuiltInAgentConfiguration } from "@copilotkit/runtime/v2";
-import {
-  type CopilotKitIntelligence,
-  CopilotRuntime,
-} from "@copilotkit/runtime/v2";
+import { CopilotRuntime } from "@copilotkit/runtime/v2";
 import { createCopilotHonoHandler } from "@copilotkit/runtime/v2/hono";
 import { PROVENANCE_GUIDANCE } from "@openbot/shared/bot-prompt";
 import { defaultModelFor } from "@openbot/shared/model-providers";
 import {
   BuiltInAgentWithSaneHistory,
   CloningRemoteAgent,
-  IntelligenceKnowingANewThread,
   RunBuiltAgent,
   UnavailableAgent,
 } from "@openbot/toolkit/copilotkit/agents";
@@ -45,11 +41,9 @@ import type { AgentFetch, StallGuard } from "./channels/stall-guard";
 import type { DeploymentConfig } from "./config";
 import { observeModelConnection } from "./desktop-connection-failure";
 import { desktopTelemetryProperties } from "./desktop-telemetry";
-import { observeIntelligenceAuthentication } from "./intelligence-client";
 import { RemoteLearnedSkillsMiddleware } from "./learning/remote";
 import {
   type AcquireLearnedSkills,
-  createLearningRuntime,
   LEARNED_SKILL_TOOL_NAMES,
   type LearnedSkillInvocation,
   type LearningRuntime,
@@ -75,6 +69,10 @@ import {
 } from "./plugins/selection";
 import { grantedToolGuidance } from "./plugins/tools";
 import { runtimeTelemetryProperties } from "./telemetry";
+import type { LocalIntelligence } from "./threads/local-intelligence";
+import { createThreadRoutes } from "./threads/routes";
+import type { PostgresAgentRunner } from "./threads/runner";
+import type { ThreadStore } from "./threads/store";
 import { UNTRUSTED_GUIDANCE } from "./untrusted-content";
 
 /**
@@ -1738,8 +1736,12 @@ export function mountCopilotRuntime(
     }) => void | Promise<void>;
     learningSettings?: LearningSettingsStore;
   } = {},
+  threads: {
+    store: ThreadStore;
+    runner: PostgresAgentRunner;
+    intelligence: LocalIntelligence;
+  },
 ) {
-  const { intelligence } = config.runtime;
   const { basePath = "/api/copilotkit", onRunBusy, learningSettings } = options;
 
   /**
@@ -1776,39 +1778,13 @@ export function mountCopilotRuntime(
   };
 
   /*
-   * One client, used by the runtime and by anything reading a thread beside it, so a hop reads the
-   * history a person's run would read rather than a second view of it that could disagree.
+   * Threads live in our own Postgres. `threads.intelligence` is the store dressed as the slice of the
+   * old platform client this file used, so a hop reads the history a person's run would read.
    */
-  const intelligenceClient: CopilotKitIntelligence =
-    observeIntelligenceAuthentication(
-      new IntelligenceKnowingANewThread({
-        apiUrl: intelligence.apiUrl,
-        wsUrl: intelligence.gatewayWsUrl,
-        apiKey: intelligence.apiKey,
-        getLearningContainerId: async ({
-          agentId,
-          input,
-          user,
-        }): Promise<string | undefined> => {
-          if (!user)
-            throw new Error(
-              "Learning Thread assignment requires a verified user.",
-            );
-          return learning?.containerForThread({
-            agentId,
-            threadId: input.threadId,
-            userId: user.id,
-          });
-        },
-      }),
-    );
-
-  const learning: LearningRuntime | undefined = learningSettings
-    ? createLearningRuntime({
-        store: learningSettings,
-        client: intelligenceClient,
-      })
-    : undefined;
+  const intelligenceClient = threads.intelligence;
+  /** Learning Containers were an Intelligence feature; there is no learning without it. */
+  const learning = undefined as LearningRuntime | undefined;
+  void learningSettings;
 
   const runtime = new CopilotRuntime({
     // `mode` is inferred from the presence of `intelligence`; passing it is a type error.
@@ -1816,11 +1792,8 @@ export function mountCopilotRuntime(
     // identifyUser is NOT optional in practice. Threads and memory are scoped to the user it
     // returns, so omitting it puts every person in the deployment in the same thread space and one
     // person's conversations become another's.
-    identifyUser,
-    // The subclass, not the base: a thread nobody has run yet reads as empty rather than as a 500.
-    // See IntelligenceKnowingANewThread.
-    intelligence: intelligenceClient,
-    licenseToken: intelligence.licenseToken,
+    // SSE mode with our own runner: every run is kept in Postgres. See threads/runner.ts.
+    runner: threads.runner,
     // Carried on the events the runtime already sends, so OpenDuet's traffic is separable from any
     // other deployment's. Adds no events of its own. See telemetry.ts.
     telemetryProperties: {
@@ -1853,7 +1826,15 @@ export function mountCopilotRuntime(
   });
 
   return {
-    handler: createCopilotHonoHandler({ runtime, basePath }),
+    handler: (() => {
+      const guarded = createThreadRoutes({
+        basePath,
+        store: threads.store,
+        identifyUser: async (request) => identifyUser(request),
+      });
+      guarded.route("/", createCopilotHonoHandler({ runtime, basePath }));
+      return guarded;
+    })(),
     learning,
     /**
      * How to reach the platform's runner, exactly as the runtime reaches it.
@@ -1864,12 +1845,12 @@ export function mountCopilotRuntime(
      * the token that holds it is not the API key. The runtime asks the client for both, so anything
      * else driving a run has to ask the same client the same way.
      */
-    runnerConnection: () => ({
-      url: intelligenceClient.ɵgetRunnerWsUrl(),
-      authToken: intelligenceClient.ɵgetRunnerAuthToken(),
-    }),
+    /** The runner every run goes through, the browser's and the headless ones alike. */
+    runner: threads.runner,
     threadLock: createIntelligenceThreadLock({
-      client: intelligenceClient,
+      client: intelligenceClient as unknown as Parameters<
+        typeof createIntelligenceThreadLock
+      >[0]["client"],
       learning,
       onRunBusy,
     }),
@@ -1886,9 +1867,7 @@ export function mountCopilotRuntime(
        * compatible where it matters and naming the wrong one here would mean converting a history
        * that does not need converting.
        */
-      type Read = Awaited<
-        ReturnType<CopilotKitIntelligence["getThreadMessages"]>
-      >;
+      type Read = Awaited<ReturnType<LocalIntelligence["getThreadMessages"]>>;
       const read = await historyOrEmpty<Read>(
         () =>
           intelligenceClient.getThreadMessages({

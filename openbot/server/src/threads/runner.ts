@@ -1,5 +1,4 @@
 import { type BaseEvent, compactEvents, EventType } from "@ag-ui/client";
-import { finalizeRunEvents } from "@copilotkit/shared";
 import {
   AgentRunner,
   type AgentRunnerConnectRequest,
@@ -7,6 +6,7 @@ import {
   type AgentRunnerRunRequest,
   type AgentRunnerStopRequest,
 } from "@copilotkit/runtime/v2";
+import { finalizeRunEvents } from "@copilotkit/shared";
 import { Observable, ReplaySubject } from "rxjs";
 import type { StoredMessage, ThreadStore } from "./store";
 

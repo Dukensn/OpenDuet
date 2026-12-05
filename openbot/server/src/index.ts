@@ -1,10 +1,6 @@
 // First, before anything that imports the CopilotKit runtime: see telemetry.ts.
 import "./telemetry";
 import type { AbstractAgent } from "@ag-ui/client";
-import {
-  CopilotKitIntelligence,
-  IntelligenceAgentRunner,
-} from "@copilotkit/runtime/v2";
 import { COMPUTER_GUIDANCE } from "@openbot/shared/bot-prompt";
 import { LISTEN_HOST_VARIABLE } from "@openbot/shared/listen-host";
 import { workOwner } from "@openbot/shared/work-owner";
@@ -50,13 +46,13 @@ import {
   wakeUpTools,
 } from "./agents/wake-up";
 import { createApp } from "./app";
+import { signallingBusy } from "./approvals/busy-runner";
 import { createApprovedActionExecutor } from "./approvals/execute";
 import { createPersonResponseTick } from "./approvals/person-response-sweep";
 import {
   type PersonQuestion,
   questionConversationBot,
 } from "./approvals/questions";
-import { signallingBusy } from "./approvals/busy-runner";
 import { createApprovalResumeTick } from "./approvals/resume-sweep";
 import { createApprovalStore } from "./approvals/store";
 import { ApprovalRefusedError } from "./approvals/types";
@@ -164,10 +160,8 @@ import { githubCallbackRoutes } from "./identity/github-callback";
 import { retireIdentityLinks, retireOwnedAccounts } from "./identity/retire";
 import { slackCodeRedeemer } from "./identity/slack-redeem";
 import { createIdentityStore } from "./identity/store";
-import {
-  createIntelligenceClient,
-  observeIntelligenceAuthentication,
-} from "./intelligence-client";
+import { createIntelligenceClient } from "./intelligence-client";
+import { reportIntelligenceEntitlement } from "./intelligence-entitlement-check";
 import {
   createLearningAutoAssign,
   probeLearningContainer,
@@ -185,33 +179,54 @@ import { createLearningSettingsStore } from "./learning/settings";
 import { createMemoryDefaults } from "./memory/defaults";
 import { createMemoryIngestion } from "./memory/ingestion";
 import { createMemoryStore } from "./memory/store";
-import { reportModelAvailability } from "./model-availability-check";
 import { memoryTools } from "./memory/tools";
-import { appAccessTools } from "./plugins/app-access-tool";
+import { reportModelAvailability } from "./model-availability-check";
+import {
+  createChannelHello,
+  createDuetChannelStore,
+} from "./openduet/channels";
+import { createComputerCheck } from "./openduet/computer-check";
+import { createPageStore } from "./openduet/pages";
+import { withRunChannels } from "./openduet/run-channel";
+import {
+  createSetupSources,
+  modelKeyOf,
+  primaryBotIdOf,
+} from "./openduet/setup";
+import { createTaskReplyContext } from "./openduet/task-reply-context";
+import {
+  createTaskReportReader,
+  intelligenceHistory,
+} from "./openduet/task-report";
+import { createTaskStore } from "./openduet/task-store";
+import { createTaskThreads, createTaskTurn } from "./openduet/task-threads";
+import type { TaskStarter } from "./openduet/tasks";
+import { createOpenDuetTools, createTaskIntake } from "./openduet/wiring";
 import { createSignInNotifier, createSignInResumer } from "./passwords/resume";
 import { createSignInService } from "./passwords/service";
 import { createPasswordStore } from "./passwords/store";
 import { createOnboardingStore } from "./people/onboarding";
 import { createPeopleStore } from "./people/store";
-import { createAccountModeSwitch } from "./plugins/account-mode";
-import { assertActivatable, providerDecision } from "./plugins/broker";
 import { BROKERED_PROFILE } from "./plugins/access";
-import { useRoutineTools } from "./plugins/builtin-routines";
+import { createAccountModeSwitch } from "./plugins/account-mode";
+import { appAccessTools } from "./plugins/app-access-tool";
 import { useArcadeClient } from "./plugins/arcade";
 import { createArcadeClient } from "./plugins/arcade-adapter";
+import { assertActivatable, providerDecision } from "./plugins/broker";
+import { useRoutineTools } from "./plugins/builtin-routines";
 import { useComposioClient } from "./plugins/composio";
 import { createComposioClient } from "./plugins/composio-adapter";
 import { backfillBrokeredLogos } from "./plugins/logos";
 import { redirectUriFor } from "./plugins/oauth";
 import {
-  createSharedUseGate,
-  createSharedUseStore,
-} from "./plugins/shared-use-store";
-import {
   arcadeVerifierNotice,
   selectProviderWiring,
   storedProvider,
 } from "./plugins/provider-wiring";
+import {
+  createSharedUseGate,
+  createSharedUseStore,
+} from "./plugins/shared-use-store";
 import { createPluginStore } from "./plugins/store";
 import {
   grantedSkills,
@@ -257,28 +272,6 @@ import { createRoutineRunner } from "./routines/runner";
 import { createRoutineStore } from "./routines/store";
 import { createIntentRouter } from "./routing/classify";
 import { createModelCompleter } from "./routing/model";
-import {
-  createChannelHello,
-  createDuetChannelStore,
-} from "./openduet/channels";
-import { createComputerCheck } from "./openduet/computer-check";
-import { createPageStore } from "./openduet/pages";
-import { withRunChannels } from "./openduet/run-channel";
-import {
-  createSetupSources,
-  modelKeyOf,
-  primaryBotIdOf,
-} from "./openduet/setup";
-import {
-  createTaskReportReader,
-  intelligenceHistory,
-} from "./openduet/task-report";
-import { createTaskStore } from "./openduet/task-store";
-import { createTaskReplyContext } from "./openduet/task-reply-context";
-import { createTaskThreads, createTaskTurn } from "./openduet/task-threads";
-import type { TaskStarter } from "./openduet/tasks";
-import { createOpenDuetTools, createTaskIntake } from "./openduet/wiring";
-import { reportIntelligenceEntitlement } from "./intelligence-entitlement-check";
 import { createSelfHostBanner } from "./self-host-banner";
 import { createTeamBots } from "./team-bots/team-bots";
 import {
@@ -286,6 +279,9 @@ import {
   loadTenantPackage,
   synchronizeTenantPackage,
 } from "./tenant-package";
+import { createLocalIntelligence } from "./threads/local-intelligence";
+import { PostgresAgentRunner } from "./threads/runner";
+import { createThreadStore } from "./threads/store";
 import { createUserInstructionsStore } from "./user-instructions";
 import { createUserPreferencesStore } from "./user-preferences";
 import { createVoiceSessionStore } from "./voice/sessions";
@@ -723,27 +719,26 @@ const chooseSkills = createModelCompleter({
 });
 
 /*
- * The pair a headless turn is driven through, built ONCE.
+ * Conversation threads, in our own Postgres. Built ONCE and shared by every path that runs or reads
+ * a thread: the browser's runs, headless turns (routines, approvals, responsibilities), hops and the
+ * readers beside them. `routineIntelligence` keeps its old name because a dozen call sites take it;
+ * it is the thread store dressed as the slice of the old CopilotKit Intelligence client they used.
  *
- * Not the runtime's own pair: `mountCopilotRuntime` keeps its client and its runner inside
- * `CopilotRuntime` and hands neither back, and reaching into that object would be a worse seam than
- * building our own from the same three settings. Built from `config.runtime.intelligence`, which is
- * required and not optional — `RuntimeCapabilities` has exactly one mode and every Intelligence field
- * with it (`config.ts:10-22`), and `loadConfig` refuses to boot without them — so there is no
- * not-in-Intelligence-mode branch to write here. If a second mode is ever added, THIS is the line that
- * has to grow a guard, and the routine runner must then be left off `createApp` entirely.
- *
- * One runner for the process, reused across firings: it opens a socket per run and holds no idle
- * connection, but its `threads` map is per instance, and a runner per turn would fragment the
- * already-running check that keeps two turns off one thread. See `toolkit/run-turn.ts`.
+ * One runner for the process: it tracks which threads are running, and a runner per turn would
+ * fragment the already-running check that keeps two turns off one thread.
  */
-const routineIntelligence = observeIntelligenceAuthentication(
-  new CopilotKitIntelligence({
-    apiUrl: config.runtime.intelligence.apiUrl,
-    wsUrl: config.runtime.intelligence.gatewayWsUrl,
-    apiKey: config.runtime.intelligence.apiKey,
-  }),
-);
+const threadStore = createThreadStore(database);
+const routineIntelligence = createLocalIntelligence(threadStore);
+const threadRunner = new PostgresAgentRunner(threadStore, {
+  onSaveError: (error, threadId) =>
+    console.error(
+      JSON.stringify({
+        type: "thread-save-failed",
+        threadId,
+        error: error instanceof Error ? error.message : String(error),
+      }),
+    ),
+});
 const approvalComputerTools = async (
   ownerUserId: string,
   agentId: string,
@@ -1747,10 +1742,7 @@ const buildAgentFor = async ({
   }
   return agent;
 };
-const routineAgentRunner = new IntelligenceAgentRunner({
-  url: routineIntelligence.ɵgetRunnerWsUrl(),
-  authToken: routineIntelligence.ɵgetRunnerAuthToken(),
-});
+const routineAgentRunner = threadRunner;
 
 const routineRunner = createRoutineRunner({
   routineStore,
@@ -1838,6 +1830,11 @@ const copilotRuntime = mountCopilotRuntime(
         .catch(() => {});
     },
     learningSettings,
+  },
+  {
+    store: threadStore,
+    runner: threadRunner,
+    intelligence: routineIntelligence,
   },
 );
 

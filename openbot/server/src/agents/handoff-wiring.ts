@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { IntelligenceAgentRunner } from "@copilotkit/runtime/v2";
 import { workOwner } from "@openbot/shared/work-owner";
 import { eq } from "drizzle-orm";
 import { type AuditStore, handoffInitiator } from "../audit";
@@ -121,12 +120,8 @@ export async function startHandoffDelivery(deps: {
       setBusy: (input) =>
         channelStore.signalBusy(input.threadId, input.busy, input.runId),
       newRunId: () => randomUUID(),
-      // The same address and the same token the runtime uses. Assembling either from configuration
-      // produced a runner every join was refused for, because the thread's active run is a lock the
-      // platform issues rather than something an API key can claim.
-      runner: new IntelligenceAgentRunner(
-        copilotRuntime.runnerConnection(),
-      ) as never,
+      // The runtime's own runner, so a hop's run is kept in the same Postgres threads as a person's.
+      runner: copilotRuntime.runner as never,
     }),
   });
 
