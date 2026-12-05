@@ -18,7 +18,9 @@ Elle est construite sur OpenDuet (licence MIT), simplifiée et rendue indépenda
 | Créations (Make) | Calendrier éditorial, briefs, tableaux |
 | Notifications et voix | Déjà présentes, à adapter |
 
-## Ce qu'on retire
+## Ce qu’on retire
+
+Le détail des fonctions masquées, et quand les ressortir : `docs/fonctionnalites-en-reserve.md`.
 
 - **CopilotKit Intelligence** : remplacé par notre propre code (voir plus bas).
 - Slack et Teams : éteints et masqués (ils exigent CopilotKit Intelligence). Le code reste dans le dépôt.
