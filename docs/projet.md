@@ -21,7 +21,7 @@ Elle est construite sur OpenDuet (licence MIT), simplifiée et rendue indépenda
 ## Ce qu'on retire
 
 - **CopilotKit Intelligence** : remplacé par notre propre code (voir plus bas).
-- Slack et Teams.
+- Slack et Teams : éteints et masqués (ils exigent CopilotKit Intelligence). Le code reste dans le dépôt.
 - L'apprentissage automatique et le bandeau d'offre CopilotKit.
 - La partie entreprise : fournisseurs d'identité, ordinateurs de bots, frontières, audit d'équipe.
   On la masque d'abord, on la supprimera plus tard.
@@ -47,6 +47,7 @@ Elle est construite sur OpenDuet (licence MIT), simplifiée et rendue indépenda
 6. **Mise en ligne** : VPS avec Postgres intégré, sauvegarde de nuit via GitHub Actions.
 
 ### Version 2 : connecté
+- Canal Telegram construit par nous : l'agent écrit au créateur sur Telegram.
 - Via Composio : Google Drive (stockage), Gmail, Instagram, Facebook, TikTok.
 - Enregistrer sa voix et se filmer depuis la tâche.
 - Statistiques des publications (« ce qui marche »).
@@ -80,6 +81,12 @@ L'interface d'OpenDuet est propre, mais elle est pensée pour des employés de b
 | Vidéos (version 3) | À choisir | le poste le plus cher |
 
 Budget de départ : 33 $.
+
+## Décisions prises
+
+- L'agent parle au créateur **dans l'app et par notification**. Telegram viendra en version 2.
+- La génération de vidéos arrive en version 3.
+- La base de données sera Postgres, sur le VPS au départ.
 
 ## Décisions encore ouvertes
 
