@@ -44,7 +44,7 @@ Elle est construite sur OpenDuet (licence MIT), simplifiée et rendue indépenda
 3. **Notification** : « Ton sujet du jour est prêt ».
 4. **Carnet dans chaque tâche** : un bloc-notes pour réécrire le script à la main.
 5. **Interface en français** et parcours d'accueil pour créateurs.
-6. **Mise en ligne** : VPS avec Postgres intégré, sauvegarde de nuit via GitHub Actions.
+6. **Mise en ligne** : base chez Supabase, serveur chez un hébergeur à choisir, sauvegarde de nuit via GitHub Actions.
 
 ### Version 2 : connecté
 - Canal Telegram construit par nous : l'agent écrit au créateur sur Telegram.
@@ -74,7 +74,8 @@ L'interface d'OpenDuet est propre, mais elle est pensée pour des employés de b
 
 | Rôle | Outil | Coût |
 |---|---|---|
-| App, serveur, base Postgres | Un VPS (environ 5 €/mois, à vérifier) | ~5 €/mois |
+| Base Postgres | Supabase, offre gratuite (500 Mo, pause après 1 semaine sans activité) | gratuit |
+| App et serveur | À choisir : pas de VPS pour l'instant | ? |
 | Routines à heure fixe, sauvegardes | GitHub Actions | gratuit |
 | Connexions aux apps | Composio, offre Hobby | gratuit jusqu'à 100 000 actions/mois |
 | Modèle d'IA | Gemini, offre gratuite | gratuit, avec des limites |
@@ -86,10 +87,10 @@ Budget de départ : 33 $.
 
 - L'agent parle au créateur **dans l'app et par notification**. Telegram viendra en version 2.
 - La génération de vidéos arrive en version 3.
-- La base de données sera Postgres, sur le VPS au départ.
+- La base de données sera Postgres, chez **Supabase** (offre gratuite au départ).
+- Pas de VPS pour l'instant.
+- Les conversations sont rangées dans nos propres tables (`chat_threads`), plus chez CopilotKit.
 
 ## Décisions encore ouvertes
 
-- Commencer le remplacement tout de suite (A), ou tester d'abord avec la clé CopilotKit gratuite (B) ?
-- VPS payant ou Oracle Cloud gratuit ?
-- Le nom de l'application.
+- Où faire tourner le serveur (Render, Koyeb, Cloud Run, Oracle…) ?
