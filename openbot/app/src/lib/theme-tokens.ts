@@ -1,5 +1,5 @@
 /**
- * OpenDuet's colour tokens as data, for what cannot read the stylesheet: the interface a Bot writes
+ * Amend3's colour tokens as data, for what cannot read the stylesheet: the interface a Bot writes
  * runs in a sandboxed frame with no access to `styles.css`, so the prompt that tells it how to look
  * (`lib/copilot/generative-ui.ts`) is built from these.
  *
@@ -35,11 +35,11 @@ export const LIGHT_TOKENS: ThemeTokens = {
   "ink-2": "#55555e",
   "ink-3": "#6b6b75",
   hair: "rgb(24 24 27 / 9%)",
-  accent: "#6430ab",
-  "accent-soft": "#f0ebfa",
+  accent: "#a94f03",
+  "accent-soft": "#fbeee3",
   "on-accent": "#ffffff",
   "status-done": "#147a3a",
-  "status-needs": "#a34a06",
+  "status-needs": "#8a6100",
   "status-working": "#1d4ed8",
   "status-problem": "#b91c1c",
   black: "#111114",
@@ -55,9 +55,9 @@ export const DARK_TOKENS: ThemeTokens = {
   "ink-2": "#a1a1aa",
   "ink-3": "#8e8e98",
   hair: "rgb(255 255 255 / 10%)",
-  accent: "#b49ae8",
-  "accent-soft": "#2a2140",
-  "on-accent": "#1a1033",
+  accent: "#f39a4c",
+  "accent-soft": "#3a2414",
+  "on-accent": "#1f1006",
   "status-done": "#4ade80",
   "status-needs": "#fbbf24",
   "status-working": "#7aa2ff",

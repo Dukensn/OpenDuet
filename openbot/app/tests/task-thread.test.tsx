@@ -1075,7 +1075,7 @@ test.each([undefined, "Couldn't save this reply. Try again."])(
       within(sheet).getByRole("button", { name: "Try this task again" }),
     );
     expect((await within(sheet).findByRole("alert")).textContent).toBe(
-      "OpenDuet is still finishing something. Send this again when it's done.",
+      "Amend3 is still finishing something. Send this again when it's done.",
     );
     expect(posted).toEqual(["/api/openduet/tasks/rosa/again"]);
     expect(replyBodies).toEqual([]);

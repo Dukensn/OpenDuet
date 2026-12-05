@@ -66,7 +66,7 @@
   --duet-surface: #f6f6f8;
   --duet-card: #ffffff;
   --duet-bubble: #ececf0;
-  --duet-user: #e7e3f7;
+  --duet-user: #f6e8dc;
   --duet-ink: #18181b;
   --duet-ink-2: #55555e;
   --duet-ink-3: #6b6b75;
@@ -77,14 +77,14 @@
    * The one accent: the Tasks badge, the unread dot, the + button, a selected chip, a link to a
    * task, the focus ring, the Everything icon. Not a heading colour. `on-accent` is what sits on it.
    */
-  --duet-accent: #6430ab;
-  --duet-accent-soft: #f0ebfa;
+  --duet-accent: #a94f03;
+  --duet-accent-soft: #fbeee3;
   --duet-on-accent: #ffffff;
   /* How work stands: ready for review, needs you, working, couldn't finish. Only on status. */
   --duet-status-done: #147a3a;
   --duet-status-done-soft: #e6f4ea;
-  --duet-status-needs: #a34a06;
-  --duet-status-needs-soft: #fdf3e1;
+  --duet-status-needs: #8a6100;
+  --duet-status-needs-soft: #fbf3d9;
   --duet-status-working: #1d4ed8;
   --duet-status-working-soft: #eaf0fd;
   --duet-status-problem: #b91c1c;
@@ -196,17 +196,17 @@
   --duet-surface: #111113;
   --duet-card: #1c1c1f;
   --duet-bubble: #26262b;
-  --duet-user: #2f2845;
+  --duet-user: #3a2a1e;
   --duet-ink: #f4f4f5;
   --duet-ink-2: #a1a1aa;
   --duet-ink-3: #8e8e98;
   --duet-hair: rgb(255 255 255 / 10%);
   --duet-hair-2: rgb(255 255 255 / 7%);
   --duet-tile: #26262b;
-  --duet-accent: #b49ae8;
-  --duet-accent-soft: #2a2140;
-  /* Dark text on the light lilac: white on it was 2.4:1. */
-  --duet-on-accent: #1a1033;
+  --duet-accent: #f39a4c;
+  --duet-accent-soft: #3a2414;
+  /* Dark text on the light orange: white on it is too faint. */
+  --duet-on-accent: #1f1006;
   --duet-status-done: #4ade80;
   --duet-status-done-soft: #14301f;
   --duet-status-needs: #fbbf24;

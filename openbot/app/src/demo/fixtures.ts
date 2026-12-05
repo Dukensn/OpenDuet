@@ -20,7 +20,7 @@ export const demoUser = {
 
 const bot = {
   id: "openduet",
-  name: "OpenDuet",
+  name: "Amend3",
   title: "Assistant",
   roleDescription: "Votre assistant proactif (mode démo).",
   avatarSeed: "openduet",
@@ -319,7 +319,7 @@ export const demoRoutes: DemoRoute[] = [
     respond: () => ({
       version: "demo",
       mode: "sse",
-      agents: { openduet: { description: "OpenDuet (mode démo)" } },
+      agents: { openduet: { description: "Amend3 (mode démo)" } },
     }),
   },
   {
