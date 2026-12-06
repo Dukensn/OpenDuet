@@ -57,7 +57,8 @@ Le détail des fonctions masquées, et quand les ressortir : `docs/fonctionnalit
 ### Version 3 : la production vidéo (la fonction qui fera venir les créateurs)
 - Génération de vidéos par IA (modèles Google ou autres, à choisir selon les prix du moment).
 - Motion design avec HyperFrames.
-- Recherche d'images et d'extraits sur internet pour illustrer.
+- Recherche d'images et d'extraits sur internet pour illustrer, avec **Firecrawl**.
+- Plusieurs agents qui se passent le travail : scénariste, monteur, analyste.
 - La voix du créateur, ou ElevenLabs via MCP s'il a déjà un compte.
 
 ## Design et expérience utilisateur

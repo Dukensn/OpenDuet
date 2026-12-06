@@ -11,6 +11,40 @@ un créateur, quand la ressortir, et où se trouve le code.
 
 ---
 
+## Décidé pour la version 3
+
+Deux fonctions sortent de la réserve : elles serviront à la production vidéo.
+
+### Plusieurs agents qui se passent le travail
+- **Ce que le code sait déjà faire** : créer plusieurs bots, brancher un agent qui tourne ailleurs
+  (LangGraph, Mastra, CrewAI…), et les faire se passer le relais.
+- **Pour Amend3** : une petite équipe d'agents spécialisés.
+  - **Le scénariste** écrit le script à partir de la veille.
+  - **Le monteur** prépare la vidéo : plans, images, voix, motion design.
+  - **L'analyste** lit les statistiques et dit ce qui a marché.
+- **Code** : `app/src/routes/_authed/_app/agents/`, `app/src/routes/_authed/_app/bots.*`,
+  `server/src/agents/` (le relais entre bots : `handoff-*`).
+
+### Le bot qui navigue sur internet, avec Firecrawl
+- **Ce que le code sait déjà faire** : donner au bot un vrai navigateur dans un conteneur Docker.
+  Cela demande un serveur dédié, donc pas Vercel.
+- **Ce qu'on fera plutôt** : passer par **Firecrawl**, un service en ligne qui cherche sur le web,
+  lit les pages et sait cliquer ou remplir un formulaire. Pas de Docker, pas de serveur à gérer :
+  ça marche depuis Vercel.
+- **Pour Amend3** :
+  - la **veille du matin** (chercher l'actualité de la niche et lire les articles) ;
+  - trouver des **images et extraits** pour illustrer une vidéo ;
+  - **analyser les concurrents** (titres, sujets qui marchent).
+- **Coût** : Firecrawl facture au nombre de pages lues ; une offre gratuite existe pour tester.
+  Les prix sont à vérifier au moment de s'y mettre.
+- **Intérêt** : la veille du matin en a besoin dès la V1. Firecrawl peut donc arriver plus tôt que
+  la V3, au moins pour la recherche.
+- **Code existant (navigateur Docker, gardé en réserve)** : `server/src/computer/`,
+  `app/src/routes/_authed/admin/computers.tsx`, les frontières (`admin/boundaries.tsx`) et les
+  mots de passe enregistrés (`settings/passwords.tsx`).
+
+---
+
 ## 1. Travailler en équipe
 
 Le jour où un youtubeur a un monteur, un scénariste ou un community manager.
@@ -54,22 +88,7 @@ Le jour où un youtubeur a un monteur, un scénariste ou un community manager.
 
 ---
 
-## 2. Plusieurs agents
-
-Le jour où un seul Amend3 ne suffit plus.
-
-### Plusieurs bots et bots externes
-- **Aujourd'hui** : créer autant de bots qu'on veut, ou brancher un agent qui tourne ailleurs
-  (LangGraph, Mastra, CrewAI…), et les faire se passer le relais.
-- **Pour un créateur** : un agent spécialisé par tâche (« le scénariste », « le monteur », « l'analyste
-  des statistiques ») qui se passent le travail.
-- **Quand** : quand la génération vidéo (V3) demandera un agent dédié.
-- **Code** : `app/src/routes/_authed/_app/agents/`, `app/src/routes/_authed/_app/bots.*`,
-  `server/src/agents/` (le relais entre bots : `handoff-*`).
-
----
-
-## 3. Joindre le créateur ailleurs que dans l'app
+## 2. Joindre le créateur ailleurs que dans l'app
 
 ### Où me joindre (Reach)
 - **Aujourd'hui** : choisir par où le bot vous contacte (notification, e-mail, SMS, Slack).
@@ -87,31 +106,7 @@ Le jour où un seul Amend3 ne suffit plus.
 
 ---
 
-## 4. Le bot qui navigue tout seul
-
-### Ordinateurs de bots
-- **Aujourd'hui** : le bot dispose d'un navigateur dans un conteneur et peut ouvrir des pages,
-  cliquer et remplir des formulaires.
-- **Pour un créateur** : **très utile en V3**. Chercher des images et des extraits pour illustrer
-  une vidéo, ou publier sur une plateforme qui n'a pas d'API.
-- **Quand** : V3, avec la production vidéo.
-- **Coût** : il faut un serveur qui fait tourner Docker, donc pas Vercel.
-- **Code** : `app/src/routes/_authed/admin/computers.tsx`, `server/src/computer/`.
-
-### Frontières
-- **Aujourd'hui** : des règles qui limitent ce que le bot a le droit de faire sur son ordinateur
-  (sites autorisés, actions interdites).
-- **Pour un créateur** : indispensable le jour où on ressort les ordinateurs de bots.
-- **Code** : `app/src/routes/_authed/admin/boundaries.tsx`, `server/src/computer/policy*.ts`.
-
-### Mots de passe enregistrés
-- **Aujourd'hui** : les identifiants qu'un bot a mémorisés pour se connecter à un site.
-- **Pour un créateur** : va avec les ordinateurs de bots.
-- **Code** : `app/src/routes/_authed/settings/passwords.tsx`.
-
----
-
-## 5. Créations et interfaces
+## 3. Créations et interfaces
 
 ### Créations (Make) et pages
 - **Aujourd'hui** : le bot fabrique des pages (tableaux, documents, mini-applications).
@@ -129,7 +124,7 @@ Le jour où un seul Amend3 ne suffit plus.
 
 ---
 
-## 6. Entreprise et sécurité
+## 4. Entreprise et sécurité
 
 Peu probable pour des créateurs. Utile seulement pour vendre à une agence ou un média.
 
@@ -146,7 +141,7 @@ Les chemins sont relatifs à `app/src/routes/_authed/`.
 
 ---
 
-## 7. Retiré avec CopilotKit Intelligence
+## 5. Retiré avec CopilotKit Intelligence
 
 ### Apprentissage automatique
 - **Aujourd'hui** : le bot apprenait seul des « compétences » à partir des conversations. Cela
