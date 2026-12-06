@@ -485,7 +485,7 @@ function Mark({
           start ? "text-(--swipe-green)" : "text-duet-ink-2",
         )}
       >
-        {start ? "Start" : "Hide"}
+        {start ? "Lancer" : "Masquer"}
       </span>
     </motion.div>
   );

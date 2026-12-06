@@ -115,24 +115,24 @@ const task = (
 const tasks = [
   task(
     "1",
-    "Répondre au devis de Marie",
+    "Choisir l'accroche de la vidéo IA",
     "needs_input",
-    "Elle attend une réponse depuis hier.",
-    "Je propose 1 200 € : on valide ?",
+    "Trois accroches proposées pour ta prochaine vidéo.",
+    "Laquelle on garde : la question, le chiffre ou l'histoire ?",
   ),
   task(
     "2",
-    "Préparer la réunion de jeudi",
+    "Écrire le script : 5 outils IA pour créateurs",
     "working",
-    "Réunion client à 10 h.",
+    "Pour ta vidéo YouTube de jeudi.",
     null,
   ),
   task(
     "3",
-    "Résumer les emails de la semaine",
+    "Veille du matin : les sujets tendance de ta niche",
     "ready_for_review",
-    "Demandé lundi.",
-    "Le résumé est prêt.",
+    "Chaque matin à 7 h.",
+    "5 sujets et un résumé sont prêts.",
   ),
 ];
 
@@ -164,14 +164,14 @@ export const demoRoutes: DemoRoute[] = [
         demoRoutine(
           "r1",
           "0 8 * * 1-5",
-          "Préparer mon briefing du matin : emails importants et rendez-vous du jour.",
+          "Veille du matin : les sujets tendance de ma niche, un résumé et une idée de script.",
           "succeeded",
           15,
         ),
         demoRoutine(
           "r2",
           "0 17 * * 5",
-          "Résumer les demandes clients de la semaine et les devis en attente.",
+          "Bilan de la semaine : ce qui a marché sur mes vidéos et les idées pour la semaine prochaine.",
           null,
           72,
         ),

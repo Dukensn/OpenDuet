@@ -12,8 +12,8 @@ import { useState } from "react";
 import { DuetIcon } from "@/components/duet/icons";
 import {
   Row,
-  STATUS_WORDS,
   Segmented,
+  STATUS_WORDS,
   StatusLine,
 } from "@/components/duet/kit";
 import { settleReactWork } from "./settle-react-work";
@@ -44,7 +44,7 @@ describe("Row", () => {
     );
     const row = view.getByRole("button");
     expect(row.textContent).toContain("Reply to Priya about the VAT return");
-    expect(row.textContent).toContain("Working");
+    expect(row.textContent).toContain("En préparation");
     expect(row.textContent).toContain("Reading your mail");
     fireEvent.click(row);
     expect(pressed).toBe(1);
@@ -93,16 +93,16 @@ describe("Row", () => {
 describe("StatusLine", () => {
   test("names the four states as Duet does", () => {
     expect(STATUS_WORDS).toEqual({
-      done: "Ready for review",
-      needs: "Needs input",
-      working: "Working",
+      done: "Prête à relire",
+      needs: "Attend ta réponse",
+      working: "En préparation",
       problem: "Couldn't finish",
     });
   });
 
   test("colours the word with its status, and only the word", () => {
     const view = render(<StatusLine status="needs">Which deck?</StatusLine>);
-    const word = view.getByText("Needs input");
+    const word = view.getByText("Attend ta réponse");
     expect(word.className).toContain("text-duet-status-needs");
     expect(view.getByText("Which deck?").className).not.toContain(
       "text-duet-status",

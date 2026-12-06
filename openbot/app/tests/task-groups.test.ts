@@ -92,8 +92,8 @@ test("the groups come in order, and an empty one is left out", () => {
     "resolved",
   ]);
   expect(groups.map((entry) => entry.label)).toEqual([
-    "Ready for review",
-    "Working",
+    "Prête à relire",
+    "En préparation",
     "Resolved",
   ]);
 });
@@ -227,7 +227,7 @@ test("Updated is the newest thing in a group: the task's conversation counts", (
     "task:a",
     "task:b",
   ]);
-  expect(agoShort(groups[0]?.updatedAt ?? "", NOW)).toBe("2 min ago");
+  expect(agoShort(groups[0]?.updatedAt ?? "", NOW)).toBe("il y a 2 min");
 });
 
 test("search keeps the things whose title has every word typed, in any case", () => {
@@ -267,9 +267,11 @@ test("sorting turns a list round, keeping ties as given", () => {
 });
 
 test("a task's tag is You asked, or where it came from", () => {
-  expect(taskTag({ origin: "asked", sourceApp: "Gmail" })).toBe("You asked");
+  expect(taskTag({ origin: "asked", sourceApp: "Gmail" })).toBe(
+    "Demandé par toi",
+  );
   expect(taskTag({ origin: "suggestion", sourceApp: "Gmail" })).toBe("Gmail");
-  expect(taskTag({ origin: "check_in", sourceApp: null })).toBe("Suggested");
+  expect(taskTag({ origin: "check_in", sourceApp: null })).toBe("Suggéré");
 });
 
 test("the badge counts Needs input: waiting tasks once, and what waits outside any task", () => {
@@ -295,12 +297,12 @@ test("the badge counts Needs input: waiting tasks once, and what waits outside a
 });
 
 test("how long ago, in a heading's few words", () => {
-  expect(agoShort(at(0), NOW)).toBe("just now");
-  expect(agoShort(at(1), NOW)).toBe("1 min ago");
-  expect(agoShort(at(59), NOW)).toBe("59 min ago");
-  expect(agoShort(at(60 * 3), NOW)).toBe("3 hr ago");
-  expect(agoShort(at(60 * 30), NOW)).toBe("yesterday");
-  expect(agoShort(at(60 * 24 * 4), NOW)).toBe("4 days ago");
-  expect(agoShort(at(60 * 24 * 15), NOW)).toBe("2 wk ago");
-  expect(agoShort("not a time", NOW)).toBe("just now");
+  expect(agoShort(at(0), NOW)).toBe("à l'instant");
+  expect(agoShort(at(1), NOW)).toBe("il y a 1 min");
+  expect(agoShort(at(59), NOW)).toBe("il y a 59 min");
+  expect(agoShort(at(60 * 3), NOW)).toBe("il y a 3 h");
+  expect(agoShort(at(60 * 30), NOW)).toBe("hier");
+  expect(agoShort(at(60 * 24 * 4), NOW)).toBe("il y a 4 jours");
+  expect(agoShort(at(60 * 24 * 15), NOW)).toBe("il y a 2 sem.");
+  expect(agoShort("not a time", NOW)).toBe("à l'instant");
 });

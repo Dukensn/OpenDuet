@@ -34,12 +34,12 @@ export function agoShort(iso: string, now: number = Date.now()): string {
   const time = new Date(iso).getTime();
   const elapsed = Number.isFinite(time) ? now - time : 0;
   const minutes = Math.floor(elapsed / 60_000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 1) return "à l'instant";
+  if (minutes < 60) return `il y a ${minutes} min`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} hr ago`;
+  if (hours < 24) return `il y a ${hours} h`;
   const days = Math.floor(hours / 24);
-  if (days === 1) return "yesterday";
-  if (days < 7) return `${days} days ago`;
-  return `${Math.floor(days / 7)} wk ago`;
+  if (days === 1) return "hier";
+  if (days < 7) return `il y a ${days} jours`;
+  return `il y a ${Math.floor(days / 7)} sem.`;
 }
