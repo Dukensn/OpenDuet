@@ -11,37 +11,18 @@ un créateur, quand la ressortir, et où se trouve le code.
 
 ---
 
-## Décidé pour la version 3
+## Sorties de la réserve
 
-Deux fonctions sortent de la réserve : elles serviront à la production vidéo.
+Ces fonctions font partie du produit. Leur description complète est dans le plan du projet
+(`docs/projet.md`).
 
-### Plusieurs agents qui se passent le travail
-- **Ce que le code sait déjà faire** : créer plusieurs bots, brancher un agent qui tourne ailleurs
-  (LangGraph, Mastra, CrewAI…), et les faire se passer le relais.
-- **Pour Amend3** : une petite équipe d'agents spécialisés.
-  - **Le scénariste** écrit le script à partir de la veille.
-  - **Le monteur** prépare la vidéo : plans, images, voix, motion design.
-  - **L'analyste** lit les statistiques et dit ce qui a marché.
-- **Code** : `app/src/routes/_authed/_app/agents/`, `app/src/routes/_authed/_app/bots.*`,
-  `server/src/agents/` (le relais entre bots : `handoff-*`).
-
-### Le bot qui navigue sur internet, avec Firecrawl
-- **Ce que le code sait déjà faire** : donner au bot un vrai navigateur dans un conteneur Docker.
-  Cela demande un serveur dédié, donc pas Vercel.
-- **Ce qu'on fera plutôt** : passer par **Firecrawl**, un service en ligne qui cherche sur le web,
-  lit les pages et sait cliquer ou remplir un formulaire. Pas de Docker, pas de serveur à gérer :
-  ça marche depuis Vercel.
-- **Pour Amend3** :
-  - la **veille du matin** (chercher l'actualité de la niche et lire les articles) ;
-  - trouver des **images et extraits** pour illustrer une vidéo ;
-  - **analyser les concurrents** (titres, sujets qui marchent).
-- **Coût** : Firecrawl facture au nombre de pages lues ; une offre gratuite existe pour tester.
-  Les prix sont à vérifier au moment de s'y mettre.
-- **Intérêt** : la veille du matin en a besoin dès la V1. Firecrawl peut donc arriver plus tôt que
-  la V3, au moins pour la recherche.
-- **Code existant (navigateur Docker, gardé en réserve)** : `server/src/computer/`,
-  `app/src/routes/_authed/admin/computers.tsx`, les frontières (`admin/boundaries.tsx`) et les
-  mots de passe enregistrés (`settings/passwords.tsx`).
+| Fonction | Version | Code existant à réutiliser |
+|---|---|---|
+| Internet avec Firecrawl : chercher, lire, trouver des images | V1 | `server/src/computer/` (le navigateur Docker reste en réserve) |
+| Plusieurs agents : scénariste, monteur, analyste | V2 | `server/src/agents/` (relais : `handoff-*`) |
+| Calendrier éditorial | V2 | `_app/make.tsx`, `_app/pages.*` |
+| Apprentissage automatique (refait avec notre mémoire) | V2 | `server/src/learning/` |
+| Télécharger photos et vidéos | V2 | nouveau, avec Firecrawl et Google Drive |
 
 ---
 
@@ -106,13 +87,7 @@ Le jour où un youtubeur a un monteur, un scénariste ou un community manager.
 
 ---
 
-## 3. Créations et interfaces
-
-### Créations (Make) et pages
-- **Aujourd'hui** : le bot fabrique des pages (tableaux, documents, mini-applications).
-- **Pour un créateur** : un **calendrier éditorial**, un brief de vidéo, un tableau de suivi
-  des sponsors. À ressortir vite, sans doute dès la V1 ou la V2.
-- **Code** : `app/src/routes/_authed/_app/make.tsx`, `app/src/routes/_authed/_app/pages.*`.
+## 3. Interfaces
 
 ### Galerie de composants et atelier
 - **Aujourd'hui** : les éléments d'interface que le bot peut dessiner dans la discussion (cartes,
@@ -138,17 +113,6 @@ Peu probable pour des créateurs. Utile seulement pour vendre à une agence ou u
 | Plugins Arcade | Une autre plateforme de connexions que Composio | `admin/plugins/arcade.tsx` |
 
 Les chemins sont relatifs à `app/src/routes/_authed/`.
-
----
-
-## 5. Retiré avec CopilotKit Intelligence
-
-### Apprentissage automatique
-- **Aujourd'hui** : le bot apprenait seul des « compétences » à partir des conversations. Cela
-  dépendait entièrement de CopilotKit Intelligence.
-- **Pour un créateur** : l'idée reste bonne (« Amend3 apprend ce qui marche sur ta chaîne »).
-  Si on la refait, ce sera avec notre propre mémoire dans Postgres, pas avec Intelligence.
-- **Code** : `server/src/learning/`, `app/src/routes/_authed/admin/learning.tsx`.
 
 ---
 

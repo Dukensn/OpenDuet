@@ -24,7 +24,8 @@ Le détail des fonctions masquées, et quand les ressortir : `docs/fonctionnalit
 
 - **CopilotKit Intelligence** : remplacé par notre propre code (voir plus bas).
 - Slack et Teams : éteints et masqués (ils exigent CopilotKit Intelligence). Le code reste dans le dépôt.
-- L'apprentissage automatique et le bandeau d'offre CopilotKit.
+- Le bandeau d'offre CopilotKit. (L'apprentissage automatique de CopilotKit part aussi, mais on le
+  reconstruit nous-mêmes en V2.)
 - La partie entreprise : fournisseurs d'identité, ordinateurs de bots, frontières, audit d'équipe.
   On la masque d'abord, on la supprimera plus tard.
 
@@ -35,7 +36,8 @@ Le détail des fonctions masquées, et quand les ressortir : `docs/fonctionnalit
 | Fils de conversation chez CopilotKit Intelligence | Un « runner » maison qui range tout dans notre Postgres |
 | Mémoire envoyée à Intelligence | Mémoire dans notre Postgres (**déjà fait**) |
 | Modèle OpenAI par défaut | Gemini (offre gratuite de Google AI Studio au début) |
-| Prévisualisation sans serveur (mode démo, Vercel) | Un vrai serveur sur un petit VPS |
+| Prévisualisation sans serveur (mode démo, Vercel) | Le vrai serveur sur Vercel, la base chez Supabase |
+| Le bot n'a pas accès à internet | Il navigue seul grâce à **Firecrawl** |
 
 ## Ce qu'on ajoute, en trois versions
 
@@ -46,9 +48,20 @@ Le détail des fonctions masquées, et quand les ressortir : `docs/fonctionnalit
 3. **Notification** : « Ton sujet du jour est prêt ».
 4. **Carnet dans chaque tâche** : un bloc-notes pour réécrire le script à la main.
 5. **Interface en français** et parcours d'accueil pour créateurs.
-6. **Mise en ligne** : base chez Supabase, serveur chez un hébergeur à choisir, sauvegarde de nuit via GitHub Actions.
+6. **Internet avec Firecrawl** : l'agent cherche sur le web, lit les articles et trouve des images.
+   La veille du matin en a besoin.
+7. **Mise en ligne** : serveur sur Vercel, base chez Supabase, automatisations et sauvegarde de nuit
+   via GitHub Actions.
 
-### Version 2 : connecté
+### Version 2 : l'équipe d'agents
+- **Plusieurs agents qui se passent le travail** :
+  - le **scénariste** écrit le script à partir de la veille ;
+  - le **monteur** prépare la vidéo (plans, images, voix) ;
+  - l'**analyste** lit les statistiques et dit ce qui a marché.
+- **Calendrier éditorial** : quoi publier, où et quand, avec les rappels.
+- **Apprentissage automatique** : Amend3 retient ce qui marche sur la chaîne du créateur et s'améliore
+  avec le temps. Construit avec notre propre mémoire dans Postgres.
+- **Téléchargement de photos et de vidéos** trouvées sur internet, rangées dans le Drive du créateur.
 - Canal Telegram construit par nous : l'agent écrit au créateur sur Telegram.
 - Via Composio : Google Drive (stockage), Gmail, Instagram, Facebook, TikTok.
 - Enregistrer sa voix et se filmer depuis la tâche.
@@ -57,8 +70,7 @@ Le détail des fonctions masquées, et quand les ressortir : `docs/fonctionnalit
 ### Version 3 : la production vidéo (la fonction qui fera venir les créateurs)
 - Génération de vidéos par IA (modèles Google ou autres, à choisir selon les prix du moment).
 - Motion design avec HyperFrames.
-- Recherche d'images et d'extraits sur internet pour illustrer, avec **Firecrawl**.
-- Plusieurs agents qui se passent le travail : scénariste, monteur, analyste.
+- Le monteur de la V2 assemble lui-même la vidéo avec les images et extraits trouvés.
 - La voix du créateur, ou ElevenLabs via MCP s'il a déjà un compte.
 
 ## Design et expérience utilisateur
@@ -78,7 +90,8 @@ L'interface d'OpenDuet est propre, mais elle est pensée pour des employés de b
 | Rôle | Outil | Coût |
 |---|---|---|
 | Base Postgres | Supabase, offre gratuite (500 Mo, pause après 1 semaine sans activité) | gratuit |
-| App et serveur | À choisir : pas de VPS pour l'instant | ? |
+| App et serveur | Vercel, offre Hobby (passer à Pro, 20 $/mois, dès les premières ventes) | gratuit au départ |
+| Internet (recherche, lecture, images) | Firecrawl | offre gratuite au départ |
 | Routines à heure fixe, sauvegardes | GitHub Actions | gratuit |
 | Connexions aux apps | Composio, offre Hobby | gratuit jusqu'à 100 000 actions/mois |
 | Modèle d'IA | Gemini, offre gratuite | gratuit, avec des limites |
@@ -91,9 +104,16 @@ Budget de départ : 33 $.
 - L'agent parle au créateur **dans l'app et par notification**. Telegram viendra en version 2.
 - La génération de vidéos arrive en version 3.
 - La base de données sera Postgres, chez **Supabase** (offre gratuite au départ).
-- Pas de VPS pour l'instant.
+- Pas de VPS pour l'instant : on y repensera après les premières ventes.
+- Le serveur est hébergé sur **Vercel**, et les automatisations à heure fixe passent par
+  **GitHub Actions**.
 - Les conversations sont rangées dans nos propres tables (`chat_threads`), plus chez CopilotKit.
+- Dès la V2 : plusieurs agents, calendrier éditorial et apprentissage automatique.
+- Dès la V1 : l'agent navigue sur internet avec Firecrawl.
 
 ## Décisions encore ouvertes
 
-- Où faire tourner le serveur (Render, Koyeb, Cloud Run, Oracle…) ?
+- Les deux premières automatisations à construire.
+- Le premier type de créateur visé (YouTube, TikTok, Instagram…).
+- Le téléchargement de vidéos : privilégier les banques libres de droits (Pexels, Pixabay),
+  car prendre des vidéos sur YouTube ou TikTok enfreint leurs conditions et souvent le droit d'auteur.
