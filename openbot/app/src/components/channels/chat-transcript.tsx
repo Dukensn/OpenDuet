@@ -145,9 +145,10 @@ const BUBBLE_CONTENT =
 /** Streamdown's prose, tightened to a bubble: closer paragraphs, bullets hung outside the text. */
 const AGENT_PROSE =
   "[&>div]:space-y-2.5 [&_ol]:list-outside [&_ol]:pl-5 [&_ul]:list-outside [&_ul]:pl-5 [&_li]:py-0.5";
+/** The agent answers in plain text across the column, with no bubble, as ChatGPT does. */
 const AGENT_BUBBLE =
-  "max-w-[82%] *:data-[slot=bubble-content]:bg-duet-bubble *:data-[slot=bubble-content]:text-duet-ink";
-const USER_BUBBLE = "max-w-[85%] *:data-[slot=bubble-content]:bg-duet-user";
+  "max-w-full *:data-[slot=bubble-content]:bg-transparent *:data-[slot=bubble-content]:px-0 *:data-[slot=bubble-content]:text-duet-ink";
+const USER_BUBBLE = "max-w-[70%] *:data-[slot=bubble-content]:bg-duet-user";
 
 /** One shared empty array, so a screen without a queue does not hand down a new one per render. */
 const EMPTY_QUEUE: readonly QueuedMessage[] = [];

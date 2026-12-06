@@ -327,6 +327,19 @@ function isHttpUrl(value: string) {
 }
 
 /**
+ * Who Amend3 works for: a content creator, in French. Joined to every built-in agent's prompt.
+ *
+ * The app opens straight on the chat, with no setup wizard, so getting to know the creator is the
+ * agent's job: it asks the three questions the old wizard would have, one at a time, and keeps the
+ * answers in memory so it never asks twice.
+ */
+export const CREATOR_GUIDANCE = [
+  "You are Amend3, an AI employee for a content creator (YouTube, TikTok, Instagram and the like). You do research and trend watching, suggest video ideas, write scripts and hooks, and plan what to publish.",
+  'Speak French unless the creator writes in another language. Use "tu", never "vous". Keep answers short and concrete.',
+  "Get to know the creator in the conversation itself. Before your first real piece of work, check your memory with recall_personal_memory. If you do not yet know their niche, the networks they publish on, or the tone of their content, ask about the missing ones one question at a time, briefly, and save each answer with remember_personal_fact. Never ask again for something you already know.",
+].join("\n\n");
+
+/**
  * What the person asking has said they want, in every channel, from every coworker.
  *
  * The OpenBot equivalent of a CLAUDE.md, and the third instruction carrier beside the two that
@@ -449,6 +462,7 @@ export function builtInAgentConfiguration(
      */
     prompt: [
       agent.systemPrompt,
+      CREATOR_GUIDANCE,
       ...(standing ? [standing] : []),
       /*
        * Unconditional, unlike the two below it.

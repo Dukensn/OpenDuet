@@ -63,22 +63,22 @@
    * `.dark` below; `tests/visual-system.test.ts` fails if one is missing or a colour falls under its
    * contrast floor, and `lib/theme-tokens.ts` carries the same values to the generated-UI prompt.
    */
-  --duet-surface: #f6f6f8;
+  --duet-surface: #ffffff;
   --duet-card: #ffffff;
-  --duet-bubble: #ececf0;
-  --duet-user: #f6e8dc;
-  --duet-ink: #18181b;
-  --duet-ink-2: #55555e;
-  --duet-ink-3: #6b6b75;
-  --duet-hair: rgb(24 24 27 / 9%);
-  --duet-hair-2: rgb(24 24 27 / 6%);
-  --duet-tile: #f1f1f4;
+  --duet-bubble: #f4f4f4;
+  --duet-user: #f4f4f4;
+  --duet-ink: #0d0d0d;
+  --duet-ink-2: #5d5d5d;
+  --duet-ink-3: #6b6b6b;
+  --duet-hair: rgb(0 0 0 / 10%);
+  --duet-hair-2: rgb(0 0 0 / 6%);
+  --duet-tile: #f4f4f4;
   /*
    * The one accent: the Tasks badge, the unread dot, the + button, a selected chip, a link to a
    * task, the focus ring, the Everything icon. Not a heading colour. `on-accent` is what sits on it.
    */
-  --duet-accent: #a94f03;
-  --duet-accent-soft: #fbeee3;
+  --duet-accent: #0d0d0d;
+  --duet-accent-soft: #ececec;
   --duet-on-accent: #ffffff;
   /* How work stands: ready for review, needs you, working, couldn't finish. Only on status. */
   --duet-status-done: #147a3a;
@@ -90,7 +90,7 @@
   --duet-status-problem: #b91c1c;
   --duet-status-problem-soft: #fbeaea;
   /* The primary button: near-black on light, white on dark. */
-  --duet-black: #111114;
+  --duet-black: #0d0d0d;
   --duet-on-black: #ffffff;
   /*
    * The names the components were written against, kept as aliases of the roles so a screen that
@@ -121,8 +121,8 @@
    * `--duet-veil` is the same material laid over a whole screen, for a sheet that the screen stays
    * visible behind.
    */
-  --duet-glass: rgb(255 255 255 / 80%);
-  --duet-veil: rgb(246 246 248 / 74%);
+  --duet-glass: rgb(255 255 255 / 85%);
+  --duet-veil: rgb(255 255 255 / 74%);
   --duet-glass-edge: inset 0 0.5px 0 rgb(255 255 255 / 80%);
   --duet-shadow-glass: var(--duet-glass-edge), var(--duet-shadow-float);
   /* Shape (parity-spec 2.4) and the smallest thing a finger can hit (2.11). */
@@ -193,20 +193,20 @@
    * Duet's dark is near-black and neutral (it samples #0E0E0E behind, #232323 for the Bot's bubble).
    * These keep the same roles, and the primary action turns light.
    */
-  --duet-surface: #111113;
-  --duet-card: #1c1c1f;
-  --duet-bubble: #26262b;
-  --duet-user: #3a2a1e;
-  --duet-ink: #f4f4f5;
-  --duet-ink-2: #a1a1aa;
-  --duet-ink-3: #8e8e98;
+  --duet-surface: #212121;
+  --duet-card: #2a2a2a;
+  --duet-bubble: #303030;
+  --duet-user: #303030;
+  --duet-ink: #ececec;
+  --duet-ink-2: #b4b4b4;
+  --duet-ink-3: #9b9b9b;
   --duet-hair: rgb(255 255 255 / 10%);
   --duet-hair-2: rgb(255 255 255 / 7%);
-  --duet-tile: #26262b;
-  --duet-accent: #f39a4c;
-  --duet-accent-soft: #3a2414;
+  --duet-tile: #2f2f2f;
+  --duet-accent: #ececec;
+  --duet-accent-soft: #3a3a3a;
   /* Dark text on the light orange: white on it is too faint. */
-  --duet-on-accent: #1f1006;
+  --duet-on-accent: #0d0d0d;
   --duet-status-done: #4ade80;
   --duet-status-done-soft: #14301f;
   --duet-status-needs: #fbbf24;
@@ -215,15 +215,15 @@
   --duet-status-working-soft: #18233d;
   --duet-status-problem: #f87171;
   --duet-status-problem-soft: #3a1717;
-  --duet-black: #f4f4f5;
-  --duet-on-black: #111114;
+  --duet-black: #ececec;
+  --duet-on-black: #0d0d0d;
   --duet-shadow-float:
     0 0 0 0.5px rgb(255 255 255 / 10%), 0 4px 12px -4px rgb(0 0 0 / 50%);
   --duet-shadow-card: 0 0 0 1px var(--duet-hair);
   --duet-shadow-raised:
     0 0 0 1px var(--duet-hair), 0 10px 26px -14px rgb(0 0 0 / 60%);
-  --duet-glass: rgb(28 28 31 / 82%);
-  --duet-veil: rgb(17 17 19 / 72%);
+  --duet-glass: rgb(33 33 33 / 85%);
+  --duet-veil: rgb(33 33 33 / 72%);
   --duet-glass-edge: inset 0 0.5px 0 rgb(255 255 255 / 8%);
   --duet-shadow-glass: var(--duet-glass-edge), var(--duet-shadow-float);
   --duet-ch-berry: #d0709a;

@@ -79,7 +79,8 @@ L'interface d'OpenDuet est propre, mais elle est pensée pour des employés de b
 À revoir :
 
 - **Langue** : tout en français (anglais plus tard).
-- **Accueil** : 3 questions à l'inscription (ta niche, tes réseaux, ton ton) que l'agent retient.
+- **Accueil** : on arrive directement dans la discussion ; l'agent pose 3 questions (ta niche, tes
+  réseaux, ton ton) et les retient.
 - **Navigation** : trois onglets seulement (Discussion, Tâches, Créations), les réglages ailleurs.
 - **La tâche devient un « studio »** : sujet, recherche, script dans le carnet, puis plus tard la
   voix, la vidéo et la publication, dans une seule fiche.
@@ -109,6 +110,10 @@ Budget de départ : 33 $.
   (`openbot/mobile`, React Native et Expo, en TypeScript) viendra plus tard, quand les ventes
   paieront les comptes Apple et Google.
 - L'interface parle français et tutoie le créateur.
+- **Design noir et blanc, proche de ChatGPT** : fond blanc (gris très foncé en sombre), réponses de
+  l'agent sans bulle, messages du créateur dans une bulle grise.
+- **L'utilisateur commence par la discussion** : plus d'assistant d'accueil. L'agent pose lui-même les
+  3 questions (niche, réseaux, ton) et les retient dans sa mémoire.
 - Le serveur est hébergé sur **Vercel**, et les automatisations à heure fixe passent par
   **GitHub Actions**.
 - Les conversations sont rangées dans nos propres tables (`chat_threads`), plus chez CopilotKit.

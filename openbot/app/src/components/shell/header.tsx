@@ -78,7 +78,10 @@ export function ShellHeader({
           style={{ width: centre, height: centre }}
           to="/"
         >
-          <ChatOrb size={centre - 2} />
+          {/* In grey, to stay in the black-and-white design. */}
+          <span className="grid place-items-center grayscale">
+            <ChatOrb size={centre - 2} />
+          </span>
         </Link>
         {floating ? <ChatStep /> : null}
       </div>

@@ -161,8 +161,20 @@ export const demoRoutes: DemoRoute[] = [
     path: "/api/routines",
     respond: () => ({
       routines: [
-        demoRoutine("r1", "0 8 * * 1-5", "Préparer mon briefing du matin : emails importants et rendez-vous du jour.", "succeeded", 15),
-        demoRoutine("r2", "0 17 * * 5", "Résumer les demandes clients de la semaine et les devis en attente.", null, 72),
+        demoRoutine(
+          "r1",
+          "0 8 * * 1-5",
+          "Préparer mon briefing du matin : emails importants et rendez-vous du jour.",
+          "succeeded",
+          15,
+        ),
+        demoRoutine(
+          "r2",
+          "0 17 * * 5",
+          "Résumer les demandes clients de la semaine et les devis en attente.",
+          null,
+          72,
+        ),
       ],
       sweep: { lastSweptAt: hoursAgo(0.1), working: true },
     }),
@@ -173,8 +185,16 @@ export const demoRoutes: DemoRoute[] = [
       catalogue: [],
       servers: [],
       skills: [
-        demoSkill("devis", "Rédiger un devis", "Prépare un devis à partir d'une demande client."),
-        demoSkill("relance", "Relancer un client", "Écrit une relance polie pour une facture ou un devis sans réponse."),
+        demoSkill(
+          "devis",
+          "Rédiger un devis",
+          "Prépare un devis à partir d'une demande client.",
+        ),
+        demoSkill(
+          "relance",
+          "Relancer un client",
+          "Écrit une relance polie pour une facture ou un devis sans réponse.",
+        ),
       ],
       botsMayCallBack: true,
       redirectUri: null,
@@ -209,33 +229,35 @@ export const demoRoutes: DemoRoute[] = [
   },
   {
     path: /^\/api\/openduet\/tasks\/[^/]+\/report$/,
-    respond: ({ url }) => ({ report: {
-      taskId: url.pathname.split("/")[4],
-      entries: [
-        {
-          kind: "update",
-          id: "u1",
-          text: "J'ai lu le message et préparé un brouillon de réponse.",
-          at: hoursAgo(2),
-        },
-        {
-          kind: "update",
-          id: "u2",
-          text: "Il me manque le prix à indiquer : peux-tu me le donner ?",
-          at: hoursAgo(1),
-        },
-      ],
-      resources: [
-        {
-          kind: "email",
-          id: "e1",
-          from: "Marie Dupont",
-          subject: "Demande de devis",
-          at: hoursAgo(20),
-          link: null,
-        },
-      ],
-    } }),
+    respond: ({ url }) => ({
+      report: {
+        taskId: url.pathname.split("/")[4],
+        entries: [
+          {
+            kind: "update",
+            id: "u1",
+            text: "J'ai lu le message et préparé un brouillon de réponse.",
+            at: hoursAgo(2),
+          },
+          {
+            kind: "update",
+            id: "u2",
+            text: "Il me manque le prix à indiquer : peux-tu me le donner ?",
+            at: hoursAgo(1),
+          },
+        ],
+        resources: [
+          {
+            kind: "email",
+            id: "e1",
+            from: "Marie Dupont",
+            subject: "Demande de devis",
+            at: hoursAgo(20),
+            link: null,
+          },
+        ],
+      },
+    }),
   },
   { path: "/api/openduet/tasks", respond: () => ({ tasks }) },
   {
@@ -349,14 +371,15 @@ const demoHistory = [
     id: "demo-m2",
     role: "assistant",
     content:
-      "Bonjour ! Je prépare votre briefing du matin, je trie vos emails entre ce qui a besoin de vous et ce qui peut attendre, " +
-      "et je travaille sur des tâches pendant votre absence. Ici, je suis en **mode démo** : écrivez-moi, je vous répondrai avec un message d'exemple.",
+      "Salut ! Je suis Amend3, ton employé de créateur de contenu. Je fais ta veille, je te propose des idées de vidéos, " +
+      "j'écris tes scripts et tes accroches, et je prépare ton calendrier de publication. Pour commencer, dis-moi : " +
+      "quelle est ta niche ? (Ici, je suis en **mode démo** : je te répondrai avec un message d'exemple.)",
   },
 ];
 
 const DEMO_ANSWER =
   "Je suis en **mode démo** : l'interface fonctionne, mais je ne suis pas encore relié à un serveur ni à un modèle d'IA. " +
-  "Une fois le serveur branché, je pourrai lire vos emails, préparer votre briefing du matin et travailler sur mes tâches.";
+  "Une fois branché, je ferai ta veille, je t'écrirai des scripts et je retiendrai ce qui marche sur ta chaîne.";
 
 function demoReply(init?: RequestInit): Response {
   let threadId = "demo-thread";
