@@ -430,7 +430,7 @@ test("the header's orb is the one Chat reports to", async () => {
       <RouterProvider router={router as never} />
     </QueryClientProvider>,
   );
-  const link = await view.findByRole("link", { name: /chat$/ });
+  const link = await view.findByRole("link", { name: /^Discussion avec / });
   expect(link.querySelector("[data-state]")?.getAttribute("data-state")).toBe(
     "thinking",
   );

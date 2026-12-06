@@ -73,7 +73,7 @@ export function ShellHeader({
       {/* The span between the discs, so the pill under the orb can never reach under either. */}
       <div className="flex min-w-0 flex-1 flex-col items-center gap-1 px-2">
         <Link
-          aria-label={`${appConfig.brand.productName} chat`}
+          aria-label={`Discussion avec ${appConfig.brand.productName}`}
           className="pointer-events-auto grid shrink-0 place-items-center rounded-full transition-transform focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-duet-accent/40 active:scale-95"
           style={{ width: centre, height: centre }}
           to="/"
@@ -83,7 +83,7 @@ export function ShellHeader({
         {floating ? <ChatStep /> : null}
       </div>
       <Link
-        aria-label="Your settings"
+        aria-label="Tes réglages"
         className={cn(DISC, "pointer-events-auto", floating && "mt-2")}
         style={{ width: side, height: side }}
         to="/settings"
@@ -145,7 +145,7 @@ export function PageHeader() {
   const back = useBack();
   return (
     <header className="duet-face pointer-events-none absolute inset-x-0 top-0 z-20 flex h-[88px] items-start gap-2 bg-[linear-gradient(var(--duet-surface)_58%,transparent)] px-4 pt-3">
-      <Disc aria-label="Back" onClick={back} size={SIDE}>
+      <Disc aria-label="Retour" onClick={back} size={SIDE}>
         <DuetIcon name="chevronLeft" size={22} />
       </Disc>
       <div className="flex min-w-0 flex-1 justify-center">
@@ -224,7 +224,7 @@ function TitlePill({
 /** The "…" disc on a page's right, for what belongs to the page but not on it. */
 export function MoreDisc(props: ComponentProps<"button">) {
   return (
-    <Disc aria-label="More" size={SIDE} {...props}>
+    <Disc aria-label="Plus" size={SIDE} {...props}>
       <DuetIcon name="more" size={22} stroke={2.4} />
     </Disc>
   );

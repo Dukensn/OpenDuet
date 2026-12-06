@@ -32,9 +32,9 @@ export const Route = createFileRoute("/_authed/settings/")({
 });
 
 const APPEARANCE: readonly { value: ThemePreference; label: string }[] = [
-  { value: "system", label: "Match phone" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
+  { value: "system", label: "Comme le téléphone" },
+  { value: "light", label: "Clair" },
+  { value: "dark", label: "Sombre" },
 ];
 
 /** Every place a person sets something up, one row each, in the order they reach for them. */
@@ -44,14 +44,23 @@ const PLACES: readonly {
   to: LinkOptions["to"];
   adminOnly?: boolean;
 }[] = [
-  { label: "Bots", icon: "bolt", to: "/bots" },
-  { label: "Connections", icon: "plug", to: "/connections" },
-  { label: "Capabilities", icon: "box", to: "/capabilities" },
-  { label: "Routines", icon: "repeat", to: "/routines" },
-  { label: "Approval rules", icon: "shieldCheck", to: "/settings/approvals" },
+  { label: "Agents", icon: "bolt", to: "/bots" },
+  { label: "Connexions", icon: "plug", to: "/connections" },
+  { label: "Compétences", icon: "box", to: "/capabilities" },
+  { label: "Automatisations", icon: "repeat", to: "/routines" },
+  {
+    label: "Règles de validation",
+    icon: "shieldCheck",
+    to: "/settings/approvals",
+  },
   { label: "Notifications", icon: "bell", to: "/settings/notifications" },
-  { label: "Passwords", icon: "key", to: "/settings/passwords" },
-  { label: "Admin", icon: "shieldLock", to: "/admin", adminOnly: true },
+  { label: "Mots de passe", icon: "key", to: "/settings/passwords" },
+  {
+    label: "Administration",
+    icon: "shieldLock",
+    to: "/admin",
+    adminOnly: true,
+  },
 ];
 
 /**
@@ -69,20 +78,20 @@ function RouteComponent() {
 
   return (
     <PageShell
-      description={`How ${product} looks and works for you.`}
-      title="Settings"
+      description={`L'apparence et le fonctionnement d'${product}, pour toi.`}
+      title="Réglages"
     >
-      <PageSection title="Appearance">
+      <PageSection title="Apparence">
         <div className="mt-3">
           <Segmented
-            label="Appearance"
+            label="Apparence"
             onChange={setPreference}
             options={APPEARANCE}
             value={preference}
           />
         </div>
       </PageSection>
-      <nav aria-label="Settings" className="mt-8 flex flex-col gap-0.5">
+      <nav aria-label="Réglages" className="mt-8 flex flex-col gap-0.5">
         {PLACES.filter(
           (place) => !place.adminOnly || user?.role === "admin",
         ).map((place) => (
@@ -105,7 +114,7 @@ function RouteComponent() {
        * Only where there is a keyboard. Drawn from the same registry the listeners match against, so
        * this list is what the keys actually do. Read-only: they are not rebindable.
        */}
-      <PageSection className="hidden md:block" title="Keyboard shortcuts">
+      <PageSection className="hidden md:block" title="Raccourcis clavier">
         <PageRows>
           {HOTKEYS.map((hotkey, index) => (
             <React.Fragment key={hotkey.id}>

@@ -165,12 +165,12 @@ test("a page from the menu gets the back disc and its title in the pill, and not
   const { view } = draw(["/bots"]);
   await view.findByText("Bot rows");
   const chrome = header(view);
-  expect(within(chrome).getByRole("button", { name: "Back" })).toBeTruthy();
+  expect(within(chrome).getByRole("button", { name: "Retour" })).toBeTruthy();
   expect(chrome.textContent).toContain("Bots");
   // No menu disc and no avatar disc on a page.
   expect(within(chrome).queryByRole("button", { name: "Menu" })).toBeNull();
   expect(
-    within(chrome).queryByRole("link", { name: "Your settings" }),
+    within(chrome).queryByRole("link", { name: "Tes réglages" }),
   ).toBeNull();
   // The page names itself once, in the pill; its heading stays for screen readers.
   const heading = view.getByRole("heading", { level: 1, name: "Bots" });
@@ -193,7 +193,7 @@ test("back goes back through history", async () => {
   await act(() => router.navigate({ to: "/bots" }));
   await view.findByText("Bot rows");
   await act(async () => {
-    fireEvent.click(view.getByRole("button", { name: "Back" }));
+    fireEvent.click(view.getByRole("button", { name: "Retour" }));
   });
   await view.findByText("Chat");
   expect(router.state.location.pathname).toBe("/");
@@ -203,7 +203,7 @@ test("opened cold, back goes to the list the page came from", async () => {
   const { view, router } = draw(["/bots/one"]);
   await view.findByText("One Bot");
   await act(async () => {
-    fireEvent.click(view.getByRole("button", { name: "Back" }));
+    fireEvent.click(view.getByRole("button", { name: "Retour" }));
   });
   await view.findByText("Bot rows");
   expect(router.state.location.pathname).toBe("/bots");

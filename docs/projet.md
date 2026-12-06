@@ -105,6 +105,10 @@ Budget de départ : 33 $.
 - La génération de vidéos arrive en version 3.
 - La base de données sera Postgres, chez **Supabase** (offre gratuite au départ).
 - Pas de VPS pour l'instant : on y repensera après les premières ventes.
+- **Mobile** : on commence par le web installable sur le téléphone (PWA). L'application native
+  (`openbot/mobile`, React Native et Expo, en TypeScript) viendra plus tard, quand les ventes
+  paieront les comptes Apple et Google.
+- L'interface parle français et tutoie le créateur.
 - Le serveur est hébergé sur **Vercel**, et les automatisations à heure fixe passent par
   **GitHub Actions**.
 - Les conversations sont rangées dans nos propres tables (`chat_threads`), plus chez CopilotKit.

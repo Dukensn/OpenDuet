@@ -135,12 +135,12 @@ test("the tab bar draws Chat, Tasks and Make, the current one marked", async () 
   inbox = { requests: [], questions: [] };
   serving();
   const view = draw(<TabBar current="tasks" />, undefined, "/tasks");
-  const nav = await view.findByRole("navigation", { name: "Main" });
+  const nav = await view.findByRole("navigation", { name: "Principal" });
   const links = within(nav).getAllByRole("link");
   expect(links.map((link) => link.textContent)).toEqual([
-    "Chat",
-    "Tasks",
-    "Make",
+    "Discussion",
+    "Tâches",
+    "Créations",
   ]);
   expect(links.map((link) => link.getAttribute("href"))).toEqual([
     "/",
@@ -152,7 +152,7 @@ test("the tab bar draws Chat, Tasks and Make, the current one marked", async () 
     /^M10\.6 3\.6/,
   );
   expect(within(nav).getByRole("link", { current: "page" }).textContent).toBe(
-    "Tasks",
+    "Tâches",
   );
 });
 
@@ -233,9 +233,9 @@ test("on a page open over the grid, the Make tab is the one drawn current", asyn
   inbox = { requests: [], questions: [] };
   serving();
   const view = draw(<TabBar current="make" />, undefined, "/make");
-  const nav = await view.findByRole("navigation", { name: "Main" });
+  const nav = await view.findByRole("navigation", { name: "Principal" });
   expect(within(nav).getByRole("link", { current: "page" }).textContent).toBe(
-    "Make",
+    "Créations",
   );
 });
 
@@ -259,9 +259,9 @@ test("the Tasks badge counts the approvals and questions waiting outside any tas
   serving();
   const view = draw(<TabBar current="chat" />);
   expect(
-    await view.findByRole("link", { name: "Tasks, 3 waiting" }),
+    await view.findByRole("link", { name: "Tâches, 3 en attente" }),
   ).toBeTruthy();
-  expect(view.getByRole("link", { name: "Make" })).toBeTruthy();
+  expect(view.getByRole("link", { name: "Créations" })).toBeTruthy();
 });
 
 test("the Tasks badge counts what Needs input lists: a task waiting on the person once, with its own approval", async () => {
@@ -298,7 +298,7 @@ test("the Tasks badge counts what Needs input lists: a task waiting on the perso
   serving();
   const view = draw(<TabBar current="chat" />);
   expect(
-    await view.findByRole("link", { name: "Tasks, 2 waiting" }),
+    await view.findByRole("link", { name: "Tâches, 2 en attente" }),
   ).toBeTruthy();
 });
 
@@ -306,8 +306,10 @@ test("the current tab sits on the one capsule, which slides between tabs, and th
   inbox = { requests: [pending("a"), pending("b")], questions: [] };
   serving();
   const view = draw(<TabBar current="tasks" />, undefined, "/tasks");
-  const tasksTab = await view.findByRole("link", { name: "Tasks, 2 waiting" });
-  const nav = view.getByRole("navigation", { name: "Main" });
+  const tasksTab = await view.findByRole("link", {
+    name: "Tâches, 2 en attente",
+  });
+  const nav = view.getByRole("navigation", { name: "Principal" });
   // One capsule, under the current tab only: it is moved, not drawn afresh in each tab.
   const capsules = nav.querySelectorAll("[data-tab-capsule]");
   expect(capsules).toHaveLength(1);
@@ -323,9 +325,9 @@ test("with nothing waiting Tasks carries no badge", async () => {
   inbox = { requests: [], questions: [] };
   serving();
   const view = draw(<TabBar current="chat" />);
-  await view.findByRole("navigation", { name: "Main" });
+  await view.findByRole("navigation", { name: "Principal" });
   await waitFor(() =>
-    expect(view.getByRole("link", { name: "Tasks" })).toBeTruthy(),
+    expect(view.getByRole("link", { name: "Tâches" })).toBeTruthy(),
   );
 });
 
@@ -418,11 +420,11 @@ function menuRows(dialog: HTMLElement) {
 }
 
 function manageToggle(dialog: HTMLElement) {
-  return within(dialog).getByRole("button", { name: "Manage" });
+  return within(dialog).getByRole("button", { name: "Gérer" });
 }
 
 function archivedToggle(dialog: HTMLElement) {
-  return within(dialog).getByRole("button", { name: /^Archived/ });
+  return within(dialog).getByRole("button", { name: /^Archivés/ });
 }
 
 test("the drawer reads Everything, the channels, New channel, Archived folded, then Manage and Settings", async () => {
@@ -434,20 +436,18 @@ test("the drawer reads Everything, the channels, New channel, Archived folded, t
   const dialog = await view.findByRole("dialog");
   await within(dialog).findByRole("link", { name: /Kiln move/ });
   expect(menuRows(dialog)).toEqual([
-    `Everything${EVERYTHING_LINE}`,
+    `Tout${EVERYTHING_LINE}`,
     `Kiln move${kiln.purpose}`,
     `Glazes${glazes.purpose}`,
-    "New channel",
-    "Archived",
-    "Manage",
-    "Settings",
-    "Sign out",
+    "Nouveau sujet",
+    "Archivés",
+    "Gérer",
+    "Réglages",
+    "Se déconnecter",
   ]);
   // Everything is Chat, the one thread.
   expect(
-    within(dialog)
-      .getByRole("link", { name: /Everything/ })
-      .getAttribute("href"),
+    within(dialog).getByRole("link", { name: /Tout/ }).getAttribute("href"),
   ).toBe("/");
   expect(
     within(dialog)
@@ -467,13 +467,13 @@ test("the drawer reads Everything, the channels, New channel, Archived folded, t
   ).toBeNull();
   // Earlier conversations and New conversation went away.
   expect(
-    within(dialog).queryByRole("button", { name: "Earlier conversations" }),
+    within(dialog).queryByRole("button", { name: "Anciennes discussions" }),
   ).toBeNull();
   expect(
     within(dialog).queryByRole("link", { name: "New conversation" }),
   ).toBeNull();
   expect(manageToggle(dialog).getAttribute("aria-expanded")).toBe("false");
-  expect(within(dialog).queryByRole("link", { name: "Bots" })).toBeNull();
+  expect(within(dialog).queryByRole("link", { name: "Agents" })).toBeNull();
 });
 
 test("Everything's own conversation is never a channel row", async () => {
@@ -511,7 +511,7 @@ test("Archived opens on a click, lists what was put away with Unarchive, and is 
   const dialog = await first.findByRole("dialog");
   await user.click(archivedToggle(dialog));
   expect(archivedToggle(dialog).getAttribute("aria-expanded")).toBe("true");
-  const shelf = within(dialog).getByRole("list", { name: "Archived channels" });
+  const shelf = within(dialog).getByRole("list", { name: "Sujets archivés" });
   expect(
     within(shelf)
       .getByRole("link", { name: /Autumn show/ })
@@ -519,7 +519,7 @@ test("Archived opens on a click, lists what was put away with Unarchive, and is 
   ).toBe("/channels/c-show");
   expect(window.localStorage.getItem(ARCHIVED_STORAGE_KEY)).toBe("open");
   await user.click(
-    within(shelf).getByRole("button", { name: "Unarchive Autumn show" }),
+    within(shelf).getByRole("button", { name: "Désarchiver Autumn show" }),
   );
   await waitFor(() =>
     expect(posted).toEqual(["/api/openduet/channels/c-show/unarchive"]),
@@ -569,14 +569,14 @@ test("conversations from before channels are not channels: they sit under Archiv
   );
   const dialog = await view.findByRole("dialog");
   const channels = await within(dialog).findByRole("list", {
-    name: "Channels",
+    name: "Sujets",
   });
   // Only what was made as a channel is one; no row is named after the Bot.
   expect(within(channels).getAllByRole("link")).toHaveLength(1);
   expect(within(dialog).queryByRole("link", { name: "OpenDuet" })).toBeNull();
   await user.click(archivedToggle(dialog));
   const earlier = within(dialog).getByRole("list", {
-    name: "Earlier conversations",
+    name: "Anciennes discussions",
   });
   const rows = within(earlier).getAllByRole("link");
   // Most recently used first, each titled in plain words and opened as the conversation it is.
@@ -744,7 +744,7 @@ test("New channel stays in reach under a long list of channels: only the channel
   );
   const dialog = await view.findByRole("dialog");
   const newChannel = await within(dialog).findByRole("button", {
-    name: "New channel",
+    name: "Nouveau sujet",
   });
   const scroller = within(dialog).getByTestId("drawer-channels");
   expect(scroller.className).toContain("overflow-y-auto");
@@ -760,12 +760,12 @@ test("with no channels yet the drawer is Everything and New channel, and no Arch
     seedMenu("admin", true, []),
   );
   const dialog = await view.findByRole("dialog");
-  await within(dialog).findByRole("button", { name: "New channel" });
+  await within(dialog).findByRole("button", { name: "Nouveau sujet" });
   expect(menuRows(dialog)).toEqual([
-    `Everything${EVERYTHING_LINE}`,
-    "New channel",
-    "Manage",
-    "Settings",
+    `Tout${EVERYTHING_LINE}`,
+    "Nouveau sujet",
+    "Gérer",
+    "Réglages",
   ]);
 });
 
@@ -785,7 +785,7 @@ test("New channel asks the shell to open the sheet", async () => {
   );
   const dialog = await view.findByRole("dialog");
   await user.click(
-    await within(dialog).findByRole("button", { name: "New channel" }),
+    await within(dialog).findByRole("button", { name: "Nouveau sujet" }),
   );
   expect(asked).toBe(1);
 });
@@ -806,18 +806,18 @@ test("the menu has one heading level", async () => {
   ]);
   expect(headings.map((heading) => heading.textContent)).toEqual([
     expect.any(String),
-    "Archived",
-    "Manage",
+    "Archivés",
+    "Gérer",
   ]);
 });
 
 const MANAGE = [
-  ["Bots", "/bots"],
-  ["Connections", "/connections"],
-  ["Capabilities", "/capabilities"],
-  ["Routines", "/routines"],
-  ["Approval rules", "/settings/approvals"],
-  ["Admin", "/admin"],
+  ["Agents", "/bots"],
+  ["Connexions", "/connections"],
+  ["Compétences", "/capabilities"],
+  ["Automatisations", "/routines"],
+  ["Règles de validation", "/settings/approvals"],
+  ["Administration", "/admin"],
 ];
 
 test("Manage opens on a click, lists the pages that set things up, and is remembered", async () => {
@@ -840,7 +840,7 @@ test("Manage opens on a click, lists the pages that set things up, and is rememb
   ).toEqual(MANAGE);
   // Still above Settings, which stays a row of its own at the foot.
   const rows = menuRows(dialog);
-  expect(rows.indexOf("Admin")).toBeLessThan(rows.indexOf("Settings"));
+  expect(rows.indexOf("Administration")).toBeLessThan(rows.indexOf("Réglages"));
   expect(window.localStorage.getItem(MANAGE_STORAGE_KEY)).toBe("open");
 
   cleanup();
@@ -852,7 +852,7 @@ test("Manage opens on a click, lists the pages that set things up, and is rememb
   expect(manageToggle(reopened).getAttribute("aria-expanded")).toBe("true");
   await user.click(manageToggle(reopened));
   expect(manageToggle(reopened).getAttribute("aria-expanded")).toBe("false");
-  expect(within(reopened).queryByRole("link", { name: "Bots" })).toBeNull();
+  expect(within(reopened).queryByRole("link", { name: "Agents" })).toBeNull();
   expect(window.localStorage.getItem(MANAGE_STORAGE_KEY)).toBe("closed");
 });
 
@@ -865,9 +865,13 @@ test("a member sees no Admin under Manage, and a single-person install has no Si
   );
   const dialog = await view.findByRole("dialog");
   await user.click(manageToggle(dialog));
-  expect(within(dialog).getByRole("link", { name: "Bots" })).toBeTruthy();
-  expect(within(dialog).queryByRole("link", { name: "Admin" })).toBeNull();
-  expect(within(dialog).queryByRole("button", { name: "Sign out" })).toBeNull();
+  expect(within(dialog).getByRole("link", { name: "Agents" })).toBeTruthy();
+  expect(
+    within(dialog).queryByRole("link", { name: "Administration" }),
+  ).toBeNull();
+  expect(
+    within(dialog).queryByRole("button", { name: "Se déconnecter" }),
+  ).toBeNull();
 });
 
 test("Everything is marked current on Chat and on no other page", async () => {
@@ -879,7 +883,7 @@ test("Everything is marked current on Chat and on no other page", async () => {
   const dialog = await onChat.findByRole("dialog");
   expect(
     within(dialog).getByRole("link", { current: "page" }).textContent,
-  ).toBe(`Everything${EVERYTHING_LINE}`);
+  ).toBe(`Tout${EVERYTHING_LINE}`);
 
   cleanup();
   const onInbox = draw(
@@ -890,7 +894,7 @@ test("Everything is marked current on Chat and on no other page", async () => {
   const elsewhere = await onInbox.findByRole("dialog");
   expect(
     within(elsewhere)
-      .getByRole("link", { name: /Everything/ })
+      .getByRole("link", { name: /Tout/ })
       .getAttribute("aria-current"),
   ).toBeNull();
 });

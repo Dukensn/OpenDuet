@@ -1,16 +1,9 @@
 import {
-  IconBuildingBank,
-  IconChecks,
   IconChevronRight,
-  IconCode,
-  IconDeviceDesktop,
   IconFileText,
   IconKey,
-  IconLayoutGrid,
-  IconListDetails,
   IconPuzzle,
   IconShieldCheck,
-  IconUsers,
 } from "@tabler/icons-react";
 import {
   createFileRoute,
@@ -53,109 +46,45 @@ const SECTIONS: {
     title: string;
   }[];
 }[] = [
+  /*
+   * Amend3 shows only what a creator working alone needs. The team and enterprise screens (people,
+   * enterprise controls, identity providers, audit, computers, team approvals, interface workshop)
+   * are hidden here, not deleted: their routes still answer. See docs/fonctionnalites-en-reserve.md.
+   */
   {
-    title: "What Bots can reach",
-    description: `What a Bot can touch outside ${appConfig.brand.productName}, and the limits on it.`,
+    title: "Ce que l'agent peut atteindre",
+    description: `Ce que l'agent peut toucher en dehors d'${appConfig.brand.productName}, et ses limites.`,
     items: [
       {
-        title: "Credentials",
-        description: "Keys and tokens for this deployment.",
+        title: "Clés d'API",
+        description:
+          "Les clés des services utilisés : modèle d'IA, recherche web.",
         icon: IconKey,
         linkOptions: { to: "/admin/credentials" },
       },
       {
-        title: "Boundaries",
-        description: "Things no Bot may ever do.",
+        title: "Limites",
+        description: "Ce que l'agent ne doit jamais faire.",
         icon: IconShieldCheck,
         linkOptions: { to: "/admin/boundaries" },
-      },
-      {
-        title: "Approvals",
-        description: "What members' Bots must ask before they act.",
-        icon: IconChecks,
-        linkOptions: { to: "/admin/approvals" },
-      },
-      {
-        title: "Computers",
-        description: "The machines Bots run tools on.",
-        icon: IconDeviceDesktop,
-        linkOptions: { to: "/admin/computers" },
       },
     ],
   },
   {
-    title: "What Bots can do",
-    description: "Apps, skills and interface pieces every Bot can use.",
+    title: "Ce que l'agent sait faire",
+    description: "Les applications et les compétences qu'il peut utiliser.",
     items: [
       {
-        title: "Plugins",
-        description: `The services ${appConfig.brand.productName} can reach, and which Bots can use them.`,
+        title: "Applications",
+        description: `Les services qu'${appConfig.brand.productName} peut joindre.`,
         icon: IconPuzzle,
         linkOptions: { to: "/admin/plugins" },
       },
       {
-        title: "Skills",
-        description: "Named instructions anybody can run with /.",
+        title: "Compétences",
+        description: "Des consignes nommées, à lancer avec /.",
         icon: IconFileText,
         linkOptions: { to: "/admin/skills" },
-      },
-      {
-        title: "Automatic learning",
-        description:
-          "Learn from finished conversations and review the skills it proposes.",
-        icon: IconFileText,
-        linkOptions: { to: "/admin/learning" },
-      },
-      {
-        title: "UI components",
-        description: "Custom pieces a Bot can draw in a conversation.",
-        icon: IconLayoutGrid,
-        linkOptions: { to: "/admin/components" },
-      },
-      {
-        title: "Playground",
-        description: "Write a component and watch it render as you type.",
-        icon: IconCode,
-        linkOptions: { to: "/admin/playground" },
-      },
-    ],
-  },
-  {
-    title: "Who can get in",
-    description: "",
-    items: [
-      {
-        title: "People",
-        description:
-          "Everybody who has signed in, who the admins are, and whose access was removed.",
-        icon: IconUsers,
-        linkOptions: { to: "/admin/people" },
-      },
-      {
-        title: "Enterprise controls",
-        description:
-          "Roles and groups, required SSO, SCIM, network policy, MCP and model allowlists, Action Recording.",
-        icon: IconShieldCheck,
-        linkOptions: { to: "/admin/enterprise" },
-      },
-      {
-        title: "Identity providers",
-        description:
-          "Your company's SAML or OpenID Connect provider, matched by email domain.",
-        icon: IconBuildingBank,
-        linkOptions: { to: "/admin/identity-providers" },
-      },
-    ],
-  },
-  {
-    title: "What happened",
-    description: "",
-    items: [
-      {
-        title: "Audit",
-        description: `Every action taken in ${appConfig.brand.productName}, and who took it.`,
-        icon: IconListDetails,
-        linkOptions: { to: "/admin/audit" },
       },
     ],
   },
@@ -164,8 +93,8 @@ const SECTIONS: {
 function RouteComponent() {
   return (
     <PageShell
-      description="Settings for everybody in this deployment. A change here affects every person and every Bot."
-      title="Admin"
+      description="Les réglages de toute l'application. Un changement ici touche tous tes agents."
+      title="Administration"
     >
       {SECTIONS.map((section) => (
         <PageSection

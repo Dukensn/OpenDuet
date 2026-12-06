@@ -139,7 +139,7 @@ function TabColumn({
 export function useTabSpace(column: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const host = column.current;
-    const bar = host?.querySelector<HTMLElement>('nav[aria-label="Main"]');
+    const bar = host?.querySelector<HTMLElement>('nav[aria-label="Principal"]');
     if (!host || !bar) return;
     const apply = () =>
       host.style.setProperty(
