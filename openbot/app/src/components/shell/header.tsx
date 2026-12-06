@@ -7,12 +7,10 @@ import {
 } from "@tanstack/react-router";
 import { type ComponentProps, useState } from "react";
 import { DuetIcon } from "@/components/duet/icons";
-import { MicOrb } from "@/components/duet/mic-orb";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
 import { appConfig } from "@/lib/generated/application-config";
 import { cn } from "@/lib/utils";
 import {
-  useChatOrb,
   useChatStep,
   useChatWorking,
   useUnownedServerWork,
@@ -72,16 +70,14 @@ export function ShellHeader({
       </Disc>
       {/* The span between the discs, so the pill under the orb can never reach under either. */}
       <div className="flex min-w-0 flex-1 flex-col items-center gap-1 px-2">
+        {/* The product's name in the centre, as ChatGPT shows its own, in place of OpenDuet's orb. */}
         <Link
           aria-label={`Discussion avec ${appConfig.brand.productName}`}
-          className="pointer-events-auto grid shrink-0 place-items-center rounded-full transition-transform focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-duet-accent/40 active:scale-95"
-          style={{ width: centre, height: centre }}
+          className="type-nav pointer-events-auto flex shrink-0 items-center rounded-full px-3 font-semibold text-duet-ink tracking-tight transition-transform focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-duet-accent/40 active:scale-95"
+          style={{ height: centre }}
           to="/"
         >
-          {/* In grey, to stay in the black-and-white design. */}
-          <span className="grid place-items-center grayscale">
-            <ChatOrb size={centre - 2} />
-          </span>
+          {appConfig.brand.productName}
         </Link>
         {floating ? <ChatStep /> : null}
       </div>
@@ -97,12 +93,6 @@ export function ShellHeader({
       </Link>
     </header>
   );
-}
-
-/** Its own component, so a keystroke in Chat re-renders the orb and not the whole header. */
-function ChatOrb({ size }: { size: number }) {
-  const { state, keystrokes } = useChatOrb();
-  return <MicOrb keystrokes={keystrokes} size={size} state={state} />;
 }
 
 /**

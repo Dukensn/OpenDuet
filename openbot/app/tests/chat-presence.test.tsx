@@ -30,6 +30,7 @@ import {
 } from "@/components/shell/chat-presence";
 import { ShellHeader } from "@/components/shell/header";
 import { authKeys } from "@/lib/auth/queries";
+import { appConfig } from "@/lib/generated/application-config";
 import { settleReactWork } from "./settle-react-work";
 
 /**
@@ -403,7 +404,7 @@ test("the composer reports what is typed, and the empty box a send leaves", asyn
   expect(seen.at(-1)).toBe("");
 });
 
-test("the header's orb is the one Chat reports to", async () => {
+test("the header names the product where the orb used to be", async () => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
@@ -431,7 +432,5 @@ test("the header's orb is the one Chat reports to", async () => {
     </QueryClientProvider>,
   );
   const link = await view.findByRole("link", { name: /^Discussion avec / });
-  expect(link.querySelector("[data-state]")?.getAttribute("data-state")).toBe(
-    "thinking",
-  );
+  expect(link.textContent).toBe(appConfig.brand.productName);
 });
