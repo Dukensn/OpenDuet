@@ -253,9 +253,9 @@ export function CardRow({
 export type WorkStatus = "done" | "needs" | "working" | "problem";
 
 export const STATUS_WORDS: Record<WorkStatus, string> = {
-  done: "Ready for review",
-  needs: "Needs input",
-  working: "Working",
+  done: "Prête à relire",
+  needs: "Attend ta réponse",
+  working: "En préparation",
   problem: "Couldn't finish",
 };
 

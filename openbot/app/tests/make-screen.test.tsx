@@ -249,7 +249,9 @@ async function startMaking(view: ReturnType<typeof app>["view"]) {
   fireEvent.focus(field);
   const user = userEvent.setup({ document: view.container.ownerDocument });
   await user.type(field, "the Hearth order", { skipClick: true });
-  fireEvent.click(within(sheet).getByRole("button", { name: "Start now" }));
+  fireEvent.click(
+    within(sheet).getByRole("button", { name: "Lancer maintenant" }),
+  );
   // A failed DOM-object assertion makes Bun serialize the whole live dialog, blocking the
   // mutation that closes it. Retry the boolean, as the sheet interaction test below does.
   await waitFor(() => expect(view.queryByRole("dialog") === null).toBe(true));
@@ -386,7 +388,9 @@ test("Make replaces a later task with its output regardless of page list order",
   tasks = [task({ id: "task-10", status: "needs_input" }), tasks[1]];
   await act(() => queryClient.invalidateQueries({ queryKey: taskKeys.list }));
   await waitFor(() =>
-    expect(view.getByText("Needs input").textContent).toBe("Needs input"),
+    expect(view.getByText("Attend ta réponse").textContent).toBe(
+      "Attend ta réponse",
+    ),
   );
   listed = [pulse, deck, notes];
   await act(() => queryClient.refetchQueries({ queryKey: pageKeys.list }));
@@ -472,7 +476,7 @@ test("Make keeps a working task through its first page list until a later poll f
       view.container.querySelector('a[href="/tasks/task-9"]');
     expect(active() === null).toBe(false);
     expect(active()?.querySelector("[data-status]")?.textContent).toBe(
-      "Working",
+      "En préparation",
     );
     expect(opened(view.getByRole("list", { name: "Made for you" }))).toEqual([
       "/tasks/task-9",
@@ -598,7 +602,9 @@ test("Make replaces a later task's card after an earlier task finished without o
   tasks = [task({ id: "task-10", status: "needs_input" }), tasks[1]];
   await act(() => queryClient.invalidateQueries({ queryKey: taskKeys.list }));
   await waitFor(() =>
-    expect(view.getByText("Needs input").textContent).toBe("Needs input"),
+    expect(view.getByText("Attend ta réponse").textContent).toBe(
+      "Attend ta réponse",
+    ),
   );
   listed = [deck];
   await act(() => observer?.refetch());
@@ -677,7 +683,7 @@ test("Make closes a failed terminal read after an ordinary empty recovery before
   await startMaking(view);
   tasks = [task({ id: "task-10", status: "needs_input" }), tasks[1]];
   await act(() => queryClient.invalidateQueries({ queryKey: taskKeys.list }));
-  await view.findByText("Needs input");
+  await view.findByText("Attend ta réponse");
   expect(opened(view.getByRole("list", { name: "Made for you" }))).toEqual([
     "/tasks/task-10",
   ]);
@@ -925,7 +931,9 @@ test("Deck opens the + sheet with its starter and the blank selected; Start now 
   fireEvent.focus(field);
   // The "…" is selected, so what is typed replaces it.
   expect([field.selectionStart, field.selectionEnd]).toEqual([18, 19]);
-  const startNow = within(sheet).getByRole("button", { name: "Start now" });
+  const startNow = within(sheet).getByRole("button", {
+    name: "Lancer maintenant",
+  });
   // The starter on its own is not an ask yet.
   expect(startNow.hasAttribute("disabled")).toBe(true);
 
@@ -954,7 +962,9 @@ test("Deck opens the + sheet with its starter and the blank selected; Start now 
   });
   expect(making.getAttribute("href")).toBe("/tasks/task-9");
   expect(opened(grid)).toEqual(["/tasks/task-9", "/make/notes"]);
-  expect(making.querySelector("[data-status]")?.textContent).toBe("Working");
+  expect(making.querySelector("[data-status]")?.textContent).toBe(
+    "En préparation",
+  );
 
   // The deck arrives: it takes the task's place.
   listed = [deck, notes];
@@ -1003,7 +1013,7 @@ test("Save for Up next from Make says where it went", async () => {
   const user = userEvent.setup({ document: view.container.ownerDocument });
   await user.type(field, "our glaze suppliers", { skipClick: true });
   fireEvent.click(
-    within(sheet).getByRole("button", { name: "Save for Up next" }),
+    within(sheet).getByRole("button", { name: "Garder pour À venir" }),
   );
   expect(await view.findByText("Saved for Up next on Tasks.")).toBeTruthy();
   expect(saved).toEqual([

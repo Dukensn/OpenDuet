@@ -26,7 +26,7 @@ function Column() {
   return (
     <div ref={column}>
       <nav
-        aria-label="Main"
+        aria-label="Principal"
         ref={(nav) => {
           if (nav)
             nav.getBoundingClientRect = () =>

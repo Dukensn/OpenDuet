@@ -248,9 +248,12 @@ const regionNames = (view: ReturnType<typeof draw>) =>
     .queryAllByRole("region")
     .map((region) => region.getAttribute("aria-label"))
     .filter((name) =>
-      ["Ready for review", "Needs input", "Working", "Resolved"].includes(
-        name ?? "",
-      ),
+      [
+        "Prête à relire",
+        "Attend ta réponse",
+        "En préparation",
+        "Resolved",
+      ].includes(name ?? ""),
     );
 
 /** Unfolds Resolved, which starts folded, and returns its region. */
@@ -273,15 +276,17 @@ test("Tasks opens on Active, with Up next beside it, sort and search on the righ
   quiet();
   serving();
   const view = draw();
-  const tabs = await view.findByRole("tablist", { name: "Tasks" });
+  const tabs = await view.findByRole("tablist", { name: "Tâches" });
   const [active, upNext] = within(tabs).getAllByRole("tab");
-  expect(active?.textContent).toBe("Active");
+  expect(active?.textContent).toBe("En cours");
   expect(active?.getAttribute("aria-selected")).toBe("true");
-  expect(upNext?.textContent).toBe("Up next");
+  expect(upNext?.textContent).toBe("À venir");
   expect(upNext?.getAttribute("aria-selected")).toBe("false");
-  expect(view.getByRole("button", { name: "Sort: newest first" })).toBeTruthy();
-  expect(view.getByRole("button", { name: "Search tasks" })).toBeTruthy();
-  expect(view.getByRole("button", { name: "Add a task" })).toBeTruthy();
+  expect(
+    view.getByRole("button", { name: "Tri : plus récentes d'abord" }),
+  ).toBeTruthy();
+  expect(view.getByRole("button", { name: "Chercher une tâche" })).toBeTruthy();
+  expect(view.getByRole("button", { name: "Ajouter une tâche" })).toBeTruthy();
   expect(await view.findByText("Nothing active right now.")).toBeTruthy();
 });
 
@@ -290,17 +295,17 @@ test("the list last shown is remembered in this browser", async () => {
   suggestions = [suggestion({ id: "s-1" })];
   serving();
   const first = draw();
-  fireEvent.click(await first.findByRole("tab", { name: "Up next" }));
+  fireEvent.click(await first.findByRole("tab", { name: "À venir" }));
   expect(window.localStorage.getItem(TASKS_VIEW_STORAGE_KEY)).toBe("up_next");
   await first.findByText("Reply to Rosa about the glaze");
   cleanup();
 
   const again = draw();
-  const upNext = await again.findByRole("tab", { name: "Up next" });
+  const upNext = await again.findByRole("tab", { name: "À venir" });
   expect(upNext.getAttribute("aria-selected")).toBe("true");
   expect(await again.findByText("Reply to Rosa about the glaze")).toBeTruthy();
 
-  fireEvent.click(again.getByRole("tab", { name: "Active" }));
+  fireEvent.click(again.getByRole("tab", { name: "En cours" }));
   expect(window.localStorage.getItem(TASKS_VIEW_STORAGE_KEY)).toBe("active");
 });
 
@@ -339,7 +344,7 @@ test("a failed accepted answer stays Failed with Try again despite its unfinishe
   expect(
     within(failed).getByRole("button", { name: "Try this task again" }),
   ).toBeTruthy();
-  expect(view.queryByRole("region", { name: "Needs input" })).toBeNull();
+  expect(view.queryByRole("region", { name: "Attend ta réponse" })).toBeNull();
 });
 
 test("Active groups everything by what it needs: Ready for review, Needs input, Working, Resolved", async () => {
@@ -387,13 +392,13 @@ test("Active groups everything by what it needs: Ready for review, Needs input, 
   const view = draw();
   await view.findByRole("region", { name: "Resolved" });
   expect(regionNames(view)).toEqual([
-    "Ready for review",
-    "Needs input",
-    "Working",
+    "Prête à relire",
+    "Attend ta réponse",
+    "En préparation",
     "Resolved",
   ]);
 
-  const ready = view.getByRole("region", { name: "Ready for review" });
+  const ready = view.getByRole("region", { name: "Prête à relire" });
   const row = within(ready).getByRole("link", {
     name: /Answer Sam about Friday off/,
   });
@@ -401,7 +406,7 @@ test("Active groups everything by what it needs: Ready for review, Needs input, 
   const status = row.querySelector("[data-status]");
   // The run's own next step, after the state word, on one line.
   expect(status?.textContent).toBe(
-    "Ready for review · Send the reply to Sam? It tells him Friday is fine.",
+    "Prête à relire · Send the reply to Sam? It tells him Friday is fine.",
   );
   expect(status?.className).toContain("truncate");
   // The state word carries the group's colour, at regular weight.
@@ -412,7 +417,7 @@ test("Active groups everything by what it needs: Ready for review, Needs input, 
   // A flat row: where it came from is not a line of its own.
   expect(row.textContent).not.toContain("Gmail");
 
-  const needs = view.getByRole("region", { name: "Needs input" });
+  const needs = view.getByRole("region", { name: "Attend ta réponse" });
   expect(taskTitles(needs)).toEqual([
     "Prepare notes for the Hearth & Co visit",
   ]);
@@ -425,12 +430,12 @@ test("Active groups everything by what it needs: Ready for review, Needs input, 
       .querySelector("[data-status] span")?.className,
   ).toContain("text-duet-amber");
 
-  const working = view.getByRole("region", { name: "Working" });
+  const working = view.getByRole("region", { name: "En préparation" });
   expect(working.textContent).toContain(
     "Draft a reply to Rosa about Oat Satin",
   );
-  expect(working.textContent).not.toContain("You asked");
-  expect(working.textContent).toContain("Working · Just started");
+  expect(working.textContent).not.toContain("Demandé par toi");
+  expect(working.textContent).toContain("En préparation · Vient de commencer");
   expect(working.textContent).toContain("Draft the wholesale reply");
   expect(
     within(working)
@@ -458,8 +463,8 @@ test("a group with nothing in it is left out", async () => {
   tasks = [task({ id: "rosa", status: "working" })];
   serving();
   const view = draw();
-  await view.findByRole("region", { name: "Working" });
-  expect(regionNames(view)).toEqual(["Working"]);
+  await view.findByRole("region", { name: "En préparation" });
+  expect(regionNames(view)).toEqual(["En préparation"]);
   expect(view.queryByText("Nothing active right now.")).toBeNull();
 });
 
@@ -482,15 +487,17 @@ test("each group heads itself with how many it holds and when the newest one cha
   ];
   serving();
   const view = draw();
-  const ready = await view.findByRole("region", { name: "Ready for review" });
+  const ready = await view.findByRole("region", { name: "Prête à relire" });
   expect(within(ready).getByRole("heading").textContent).toBe(
-    "Ready for review 2",
+    "Prête à relire 2",
   );
   // The list's freshness, once, beside the first heading.
-  expect(ready.textContent).toContain("Updated 1 min ago");
+  expect(ready.textContent).toContain("Mis à jour il y a 1 min");
   expect(taskTitles(ready)).toEqual(["Newer", "Older"]);
-  const working = view.getByRole("region", { name: "Working" });
-  expect(within(working).getByRole("heading").textContent).toBe("Working 1");
+  const working = view.getByRole("region", { name: "En préparation" });
+  expect(within(working).getByRole("heading").textContent).toBe(
+    "En préparation 1",
+  );
   expect(working.textContent).not.toContain("Updated");
 });
 
@@ -512,12 +519,16 @@ test("sorted oldest first, each group turns round", async () => {
   ];
   serving();
   const view = draw();
-  const ready = await view.findByRole("region", { name: "Ready for review" });
+  const ready = await view.findByRole("region", { name: "Prête à relire" });
   expect(taskTitles(ready)).toEqual(["Newer", "Older"]);
-  fireEvent.click(view.getByRole("button", { name: "Sort: newest first" }));
-  expect(view.getByRole("button", { name: "Sort: oldest first" })).toBeTruthy();
+  fireEvent.click(
+    view.getByRole("button", { name: "Tri : plus récentes d'abord" }),
+  );
   expect(
-    taskTitles(view.getByRole("region", { name: "Ready for review" })),
+    view.getByRole("button", { name: "Tri : plus anciennes d'abord" }),
+  ).toBeTruthy();
+  expect(
+    taskTitles(view.getByRole("region", { name: "Prête à relire" })),
   ).toEqual(["Older", "Newer"]);
 });
 
@@ -540,20 +551,20 @@ test("an approval in a task's own conversation belongs to that task: listed once
   };
   serving();
   const view = draw();
-  const needs = await view.findByRole("region", { name: "Needs input" });
-  expect(view.queryByRole("region", { name: "Ready for review" })).toBeNull();
+  const needs = await view.findByRole("region", { name: "Attend ta réponse" });
+  expect(view.queryByRole("region", { name: "Prête à relire" })).toBeNull();
   const row = within(needs).getByRole("link", {
     name: /Reply to Rosa about Oat Satin/,
   });
   expect(row.querySelector("[data-status]")?.textContent).toBe(
-    "Needs input · Allow it to send email, or refuse",
+    "Attend ta réponse · Allow it to send email, or refuse",
   );
   // Only the loose one is drawn as a card to answer here.
   expect(
     within(needs).getAllByRole("region", { name: "Waiting for your approval" }),
   ).toHaveLength(1);
   expect(within(needs).getByRole("heading").textContent).toContain(
-    "Needs input 2",
+    "Attend ta réponse 2",
   );
 });
 
@@ -562,7 +573,7 @@ test("a waiting email is answered in place under Needs input", async () => {
   inbox = { requests: [email()], questions: [] };
   serving();
   const view = draw();
-  const needs = await view.findByRole("region", { name: "Needs input" });
+  const needs = await view.findByRole("region", { name: "Attend ta réponse" });
   const card = within(needs).getByRole("region", {
     name: "Waiting for your approval",
   });
@@ -605,7 +616,7 @@ test("a decided action is not waiting, and not a task: it is left out of Needs i
   serving();
   const view = draw();
   const resolved = await view.findByRole("region", { name: "Resolved" });
-  expect(view.queryByRole("region", { name: "Needs input" })).toBeNull();
+  expect(view.queryByRole("region", { name: "Attend ta réponse" })).toBeNull();
   // Its conversation shows the action that ran; a receipt is not finished work.
   expect(resolved.textContent).not.toContain("Allowed once by you");
 });
@@ -626,11 +637,11 @@ test("a question outside any task is a row under Needs input that opens its own 
   };
   serving();
   const view = draw();
-  const needs = await view.findByRole("region", { name: "Needs input" });
+  const needs = await view.findByRole("region", { name: "Attend ta réponse" });
   const row = within(needs).getByRole("link", { name: /OpenDuet asks/ });
   expect(row.getAttribute("href")).toBe("/tasks/questions/q-1");
   expect(row.querySelector("[data-status]")?.textContent).toBe(
-    "Needs input · Which deck should I review?",
+    "Attend ta réponse · Which deck should I review?",
   );
   // Answered on its page, not here: no box and no Send on the list.
   expect(view.queryByRole("textbox", { name: "Your answer" })).toBeNull();
@@ -705,7 +716,7 @@ test("the check circle marks a task done: the check lands, and the row stays put
   serving();
   const view = draw();
   const circle = await view.findByRole("button", {
-    name: "Mark Answer Sam done",
+    name: "Marquer Answer Sam comme faite",
   });
   expect(circle.getAttribute("aria-pressed")).toBe("false");
   fireEvent.click(circle);
@@ -728,16 +739,16 @@ test("the check circle marks a task done: the check lands, and the row stays put
       resolvedAt: new Date().toISOString(),
     }),
   ];
-  expect(view.getByRole("region", { name: "Ready for review" })).toBeTruthy();
+  expect(view.getByRole("region", { name: "Prête à relire" })).toBeTruthy();
   await act(
     () => new Promise((resolve) => setTimeout(resolve, CHECK_HOLD_MS + 50)),
   );
   await waitFor(() =>
-    expect(view.queryByRole("region", { name: "Ready for review" })).toBeNull(),
+    expect(view.queryByRole("region", { name: "Prête à relire" })).toBeNull(),
   );
   await unfoldResolved(view);
   expect(
-    await view.findByRole("button", { name: "Reopen Answer Sam" }),
+    await view.findByRole("button", { name: "Rouvrir Answer Sam" }),
   ).toBeTruthy();
 });
 
@@ -754,7 +765,9 @@ test("a done task's circle is filled, and pressing it reopens the task", async (
   serving();
   const view = draw();
   await unfoldResolved(view);
-  const circle = await view.findByRole("button", { name: "Reopen Answer Sam" });
+  const circle = await view.findByRole("button", {
+    name: "Rouvrir Answer Sam",
+  });
   expect(circle.getAttribute("aria-pressed")).toBe("true");
   fireEvent.click(circle);
   await waitFor(() =>
@@ -878,12 +891,12 @@ test("Working keeps Stop on other work under way", async () => {
   };
   serving();
   const view = draw();
-  const working = await view.findByRole("region", { name: "Working" });
+  const working = await view.findByRole("region", { name: "En préparation" });
   expect(working.textContent).toContain("Delegated task · Working on it");
   expect(working.textContent).not.toContain("Approve gmail");
   fireEvent.click(
     within(working).getByRole("button", {
-      name: "Stop Draft the wholesale reply",
+      name: "Arrêter Draft the wholesale reply",
     }),
   );
   await waitFor(() =>
@@ -901,11 +914,11 @@ test("a task whose conversation is running a turn reads Working, even before the
   channels = [conversation({ id: "sam-channel", taskId: "sam", busy: true })];
   serving();
   const view = draw();
-  const working = await view.findByRole("region", { name: "Working" });
+  const working = await view.findByRole("region", { name: "En préparation" });
   expect(
     within(working).getByRole("link").querySelector("[data-status]")
       ?.textContent,
-  ).toBe("Working · Just started");
+  ).toBe("En préparation · Vient de commencer");
 });
 
 test("search narrows Active by title", async () => {
@@ -920,19 +933,19 @@ test("search narrows Active by title", async () => {
   ];
   serving();
   const view = draw();
-  await view.findByRole("region", { name: "Working" });
-  fireEvent.click(view.getByRole("button", { name: "Search tasks" }));
-  const field = view.getByRole("searchbox", { name: "Search tasks" });
+  await view.findByRole("region", { name: "En préparation" });
+  fireEvent.click(view.getByRole("button", { name: "Chercher une tâche" }));
+  const field = view.getByRole("searchbox", { name: "Chercher une tâche" });
   const user = userEvent.setup({ document: view.container.ownerDocument });
   await user.type(field, "sam");
-  expect(regionNames(view)).toEqual(["Ready for review"]);
+  expect(regionNames(view)).toEqual(["Prête à relire"]);
   await user.clear(field);
   await user.type(field, "nobody");
   expect(regionNames(view)).toEqual([]);
   expect(view.getByText("Nothing matches “nobody”.")).toBeTruthy();
-  fireEvent.click(view.getByRole("button", { name: "Close search" }));
+  fireEvent.click(view.getByRole("button", { name: "Fermer la recherche" }));
   expect(view.queryByRole("searchbox")).toBeNull();
-  expect(regionNames(view)).toEqual(["Ready for review", "Working"]);
+  expect(regionNames(view)).toEqual(["Prête à relire", "En préparation"]);
 });
 
 // ---------- Up next ----------
@@ -941,7 +954,7 @@ test("search narrows Active by title", async () => {
 async function upNext() {
   window.localStorage.setItem(TASKS_VIEW_STORAGE_KEY, "up_next");
   const view = draw();
-  await view.findByRole("tab", { name: "Up next", selected: true });
+  await view.findByRole("tab", { name: "À venir", selected: true });
   return view;
 }
 
@@ -978,7 +991,7 @@ test("Up next lists suggestions and asked tasks newest first, the asked ones tag
   ];
   serving();
   const view = await upNext();
-  const list = await view.findByRole("region", { name: "Up next" });
+  const list = await view.findByRole("region", { name: "À venir" });
   await within(list).findByText("Reopen the Shopify store");
   const titles = within(list)
     .getAllByRole("listitem")
@@ -990,14 +1003,14 @@ test("Up next lists suggestions and asked tasks newest first, the asked ones tag
     "Check the kiln order",
   ]);
   const rows = within(list).getAllByRole("listitem");
-  expect(rows[1]?.textContent).toContain("You asked");
-  expect(rows[0]?.textContent).not.toContain("You asked");
+  expect(rows[1]?.textContent).toContain("Demandé par toi");
+  expect(rows[0]?.textContent).not.toContain("Demandé par toi");
   expect(
     within(list)
-      .getByRole("link", { name: "From Google Calendar" })
+      .getByRole("link", { name: "Depuis Google Calendar" })
       .getAttribute("href"),
   ).toBe("https://calendar.google.com/event?eid=1");
-  expect(rows[2]?.textContent).toContain("From Gmail");
+  expect(rows[2]?.textContent).toContain("Depuis Gmail");
   // Another Bot's says whose it is; the product's own Bot goes without saying.
   expect(rows[3]?.textContent).toContain("Scout");
   expect(rows[0]?.textContent).not.toContain("OpenDuet");
@@ -1031,7 +1044,7 @@ test("a task asked for in a channel wears the channel's colour tag on its row; o
   ];
   serving();
   const view = draw();
-  const group = await view.findByRole("region", { name: "Working" });
+  const group = await view.findByRole("region", { name: "En préparation" });
   const movers = (await within(group).findByText("Book the movers")).closest(
     "a",
   ) as HTMLElement;
@@ -1061,7 +1074,7 @@ test("an Up next card added in a channel wears its tag too", async () => {
   ];
   serving();
   const view = await upNext();
-  const list = await view.findByRole("region", { name: "Up next" });
+  const list = await view.findByRole("region", { name: "À venir" });
   await within(list).findByText("Measure the new kiln bay");
   const rows = within(list).getAllByRole("listitem");
   await waitFor(() =>
@@ -1080,7 +1093,7 @@ test("Start starts an Up next card as a task and Hide dismisses one", async () =
   const view = await upNext();
   fireEvent.click(
     await view.findByRole("button", {
-      name: "Start Reply to Rosa about the glaze",
+      name: "Lancer Reply to Rosa about the glaze",
     }),
   );
   await waitFor(() =>
@@ -1092,7 +1105,7 @@ test("Start starts an Up next card as a task and Hide dismisses one", async () =
   );
   expect(await view.findByText("Started. OpenDuet is on it.")).toBeTruthy();
   fireEvent.click(
-    view.getByRole("button", { name: "Hide Reply to Rosa about the glaze" }),
+    view.getByRole("button", { name: "Masquer Reply to Rosa about the glaze" }),
   );
   await waitFor(() =>
     expect(sent).toContainEqual({
@@ -1200,12 +1213,12 @@ test("empty, Up next asks what it can take off your plate, and Show me checks in
   const view = await upNext();
   expect(
     await view.findByRole("heading", {
-      name: "What can I take off your plate?",
+      name: "Qu'est-ce que je peux faire à ta place ?",
     }),
   ).toBeTruthy();
   const apps = view.getByRole("list", { name: "What it checks" });
   expect(apps.textContent).toBe("GmailCalendar");
-  fireEvent.click(view.getByRole("button", { name: "Show me" }));
+  fireEvent.click(view.getByRole("button", { name: "Montre-moi" }));
   await waitFor(() =>
     expect(sent).toContainEqual({
       method: "POST",
@@ -1213,8 +1226,8 @@ test("empty, Up next asks what it can take off your plate, and Show me checks in
       body: undefined,
     }),
   );
-  expect((await view.findByRole("status")).textContent).toBe("Looking…");
-  expect(view.queryByRole("button", { name: "Show me" })).toBeNull();
+  expect((await view.findByRole("status")).textContent).toBe("Je regarde…");
+  expect(view.queryByRole("button", { name: "Montre-moi" })).toBeNull();
 
   // The check-in runs and finds nothing new.
   settings = [
@@ -1222,23 +1235,25 @@ test("empty, Up next asks what it can take off your plate, and Show me checks in
   ];
   await queryClient.invalidateQueries({ queryKey: ["proactive", "settings"] });
   expect(
-    await view.findByText("Nothing new right now. I'll keep checking."),
+    await view.findByText(
+      "Rien de nouveau pour l'instant. Je continue de regarder.",
+    ),
   ).toBeTruthy();
-  expect(view.getByRole("button", { name: "Show me" })).toBeTruthy();
+  expect(view.getByRole("button", { name: "Montre-moi" })).toBeTruthy();
 });
 
 test("Show me stops looking once suggestions arrive, and lists them", async () => {
   quiet();
   serving();
   const view = await upNext();
-  fireEvent.click(await view.findByRole("button", { name: "Show me" }));
-  await view.findByText("Looking…");
+  fireEvent.click(await view.findByRole("button", { name: "Montre-moi" }));
+  await view.findByText("Je regarde…");
   suggestions = [suggestion({ id: "s-1" })];
   await queryClient.invalidateQueries({
     queryKey: ["proactive", "suggestions"],
   });
   expect(await view.findByText("Reply to Rosa about the glaze")).toBeTruthy();
-  expect(view.queryByText("Looking…")).toBeNull();
+  expect(view.queryByText("Je regarde…")).toBeNull();
 });
 
 test("with research off, Show me turns it on in Chat's conversation", async () => {
@@ -1254,7 +1269,7 @@ test("with research off, Show me turns it on in Chat's conversation", async () =
   ];
   serving();
   const view = await upNext();
-  const show = await view.findByRole("button", { name: "Show me" });
+  const show = await view.findByRole("button", { name: "Montre-moi" });
   await waitFor(() => expect(show.hasAttribute("disabled")).toBe(false));
   fireEvent.click(show);
   await waitFor(() =>
@@ -1270,7 +1285,7 @@ test("with research off, Show me turns it on in Chat's conversation", async () =
     }),
   );
   expect(sent.some((call) => call.path === "/api/channels")).toBe(false);
-  expect(await view.findByText("Looking…")).toBeTruthy();
+  expect(await view.findByText("Je regarde…")).toBeTruthy();
 });
 
 test("research the person turned off is turned back on as it was by Show me", async () => {
@@ -1278,7 +1293,7 @@ test("research the person turned off is turned back on as it was by Show me", as
   settings = [research({ enabled: false, focus: "Invoices" })];
   serving();
   const view = await upNext();
-  const show = await view.findByRole("button", { name: "Show me" });
+  const show = await view.findByRole("button", { name: "Montre-moi" });
   await waitFor(() => expect(show.hasAttribute("disabled")).toBe(false));
   fireEvent.click(show);
   await waitFor(() =>
@@ -1297,7 +1312,7 @@ test("with no conversation yet, turning research on starts one first", async () 
   channels = [];
   serving();
   const view = await upNext();
-  const show = await view.findByRole("button", { name: "Show me" });
+  const show = await view.findByRole("button", { name: "Montre-moi" });
   await waitFor(() => expect(show.hasAttribute("disabled")).toBe(false));
   fireEvent.click(show);
   await waitFor(() =>
@@ -1319,8 +1334,10 @@ test("with research off and something up next, one card offers to turn it on", a
   suggestions = [suggestion({ id: "asked", runId: "asked:1" })];
   serving();
   const view = await upNext();
-  expect(await view.findByText("Let OpenDuet suggest tasks")).toBeTruthy();
-  const turnOn = view.getByRole("button", { name: "Turn on" });
+  expect(
+    await view.findByText("Laisse OpenDuet te proposer des tâches"),
+  ).toBeTruthy();
+  const turnOn = view.getByRole("button", { name: "Activer" });
   await waitFor(() => expect(turnOn.hasAttribute("disabled")).toBe(false));
   fireEvent.click(turnOn);
   await waitFor(() =>
@@ -1345,9 +1362,11 @@ test("Coming up lists lined-up work under Up next, with Cancel", async () => {
   };
   serving();
   const view = await upNext();
-  const upcoming = await view.findByRole("region", { name: "Coming up" });
+  const upcoming = await view.findByRole("region", { name: "Bientôt" });
   fireEvent.click(
-    within(upcoming).getByRole("button", { name: "Cancel Check Rosa replied" }),
+    within(upcoming).getByRole("button", {
+      name: "Annuler Check Rosa replied",
+    }),
   );
   await waitFor(() =>
     expect(sent).toContainEqual({
@@ -1367,10 +1386,10 @@ test("search narrows Up next by title", async () => {
   serving();
   const view = await upNext();
   await view.findByText("Pay the booth balance");
-  fireEvent.click(view.getByRole("button", { name: "Search tasks" }));
+  fireEvent.click(view.getByRole("button", { name: "Chercher une tâche" }));
   const user = userEvent.setup({ document: view.container.ownerDocument });
   await user.type(
-    view.getByRole("searchbox", { name: "Search tasks" }),
+    view.getByRole("searchbox", { name: "Chercher une tâche" }),
     "ROSA glaze",
   );
   expect(view.queryByText("Pay the booth balance")).toBeNull();
@@ -1383,16 +1402,20 @@ test("+ asks what OpenDuet should do, and Start now starts it as a task and show
   quiet();
   serving();
   const view = await upNext();
-  fireEvent.click(await view.findByRole("button", { name: "Add a task" }));
+  fireEvent.click(
+    await view.findByRole("button", { name: "Ajouter une tâche" }),
+  );
   const sheet = await view.findByRole("dialog");
   expect(
-    within(sheet).getByRole("heading", { name: "What should OpenDuet do?" }),
+    within(sheet).getByRole("heading", { name: "Que doit faire OpenDuet ?" }),
   ).toBeTruthy();
-  const start = within(sheet).getByRole("button", { name: "Start now" });
+  const start = within(sheet).getByRole("button", {
+    name: "Lancer maintenant",
+  });
   expect(start.hasAttribute("disabled")).toBe(true);
   const user = userEvent.setup({ document: view.container.ownerDocument });
   await user.type(
-    within(sheet).getByRole("textbox", { name: "What should OpenDuet do?" }),
+    within(sheet).getByRole("textbox", { name: "Que doit faire OpenDuet ?" }),
     "  Find a time for coffee with Sam next week  ",
   );
   await waitFor(() => expect(start.hasAttribute("disabled")).toBe(false));
@@ -1409,7 +1432,7 @@ test("+ asks what OpenDuet should do, and Start now starts it as a task and show
   );
   await waitFor(() => expect(view.queryByRole("dialog")).toBeNull());
   expect(
-    view.getByRole("tab", { name: "Active" }).getAttribute("aria-selected"),
+    view.getByRole("tab", { name: "En cours" }).getAttribute("aria-selected"),
   ).toBe("true");
 });
 
@@ -1417,14 +1440,18 @@ test("+ Save for Up next saves it as an asked card and shows Up next", async () 
   quiet();
   serving();
   const view = draw();
-  fireEvent.click(await view.findByRole("button", { name: "Add a task" }));
+  fireEvent.click(
+    await view.findByRole("button", { name: "Ajouter une tâche" }),
+  );
   const sheet = await view.findByRole("dialog");
   const user = userEvent.setup({ document: view.container.ownerDocument });
   await user.type(
-    within(sheet).getByRole("textbox", { name: "What should OpenDuet do?" }),
+    within(sheet).getByRole("textbox", { name: "Que doit faire OpenDuet ?" }),
     "Chase the booth deposit",
   );
-  const save = within(sheet).getByRole("button", { name: "Save for Up next" });
+  const save = within(sheet).getByRole("button", {
+    name: "Garder pour À venir",
+  });
   await waitFor(() => expect(save.hasAttribute("disabled")).toBe(false));
   fireEvent.click(save);
   await waitFor(() =>
@@ -1436,7 +1463,7 @@ test("+ Save for Up next saves it as an asked card and shows Up next", async () 
   );
   await waitFor(() => expect(view.queryByRole("dialog")).toBeNull());
   expect(
-    view.getByRole("tab", { name: "Up next" }).getAttribute("aria-selected"),
+    view.getByRole("tab", { name: "À venir" }).getAttribute("aria-selected"),
   ).toBe("true");
   expect(sent.some((call) => call.path === "/api/openduet/tasks")).toBe(false);
 });

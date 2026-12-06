@@ -133,10 +133,10 @@ export function ActiveView({
           control: item.stoppable ? (
             <RowButton
               busy={stop.isPending && stop.variables?.id === item.id}
-              label={`Stop ${item.title}`}
+              label={`Arrêter ${item.title}`}
               onClick={() => stop.mutate({ agentId: bot.id, id: item.id })}
             >
-              Stop
+              Arrêter
             </RowButton>
           ) : undefined,
         }))
@@ -156,12 +156,12 @@ export function ActiveView({
   });
 
   const problems = [
-    tasks.error ? "Couldn't load your tasks. Reload the page." : null,
+    tasks.error ? "Impossible de charger tes tâches. Recharge la page." : null,
     inbox.error
-      ? "Couldn't load what is waiting on you. Reload the page."
+      ? "Impossible de charger ce qui t'attend. Recharge la page."
       : null,
     activity.error && bot
-      ? `Couldn't load what ${bot.name} is working on. Reload the page.`
+      ? `Impossible de charger ce sur quoi ${bot.name} travaille. Recharge la page.`
       : null,
     stop.error?.message ?? null,
     resolve.error?.message ?? null,
@@ -250,7 +250,7 @@ function EmptyActive({ query }: { query: string }) {
     <div className="px-1">
       <p className="type-row font-semibold">Nothing active right now.</p>
       <p className="type-sub mt-0.5 text-duet-ink-2">
-        Add a task with +, or start one from Up next.
+        Ajoute une tâche avec +, ou lance-en une depuis À venir.
       </p>
     </div>
   );
@@ -282,7 +282,7 @@ function Group({
   const resolved = group.id === "resolved";
   const stamp = updated ? (
     <span className="type-sub ml-auto shrink-0 text-duet-ink-2">
-      Updated {agoShort(group.updatedAt, now)}
+      Mis à jour {agoShort(group.updatedAt, now)}
     </span>
   ) : null;
   return (
@@ -443,7 +443,7 @@ function CheckBox({
   const filled = done || landing;
   return (
     <button
-      aria-label={done ? `Reopen ${title}` : `Mark ${title} done`}
+      aria-label={done ? `Rouvrir ${title}` : `Marquer ${title} comme faite`}
       aria-pressed={filled}
       className="-m-[11px] grid size-11 shrink-0 place-items-center rounded-[10px] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-duet-violet/40"
       disabled={busy || landing}

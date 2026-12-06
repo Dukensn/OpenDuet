@@ -39,11 +39,15 @@ type Page = {
  * and comes back rarely, so these wait under Manage, closed until somebody opens it.
  */
 const MANAGE_PAGES: Page[] = [
-  { label: "Bots", to: "/bots", icon: "bolt", badge: <BotsNavBadge /> },
-  { label: "Connections", to: "/connections", icon: "plug" },
-  { label: "Capabilities", to: "/capabilities", icon: "box" },
-  { label: "Routines", to: "/routines", icon: "repeat" },
-  { label: "Approval rules", to: "/settings/approvals", icon: "shieldCheck" },
+  { label: "Agents", to: "/bots", icon: "bolt", badge: <BotsNavBadge /> },
+  { label: "Connexions", to: "/connections", icon: "plug" },
+  { label: "Compétences", to: "/capabilities", icon: "box" },
+  { label: "Automatisations", to: "/routines", icon: "repeat" },
+  {
+    label: "Règles de validation",
+    to: "/settings/approvals",
+    icon: "shieldCheck",
+  },
 ];
 
 /** Whether Manage was left open, kept in this browser between visits. */
@@ -52,7 +56,7 @@ export const MANAGE_STORAGE_KEY = "openbot.menu-manage";
 export const ARCHIVED_STORAGE_KEY = "openduet.menu-archived";
 
 /** Everything's line under its name. */
-export const EVERYTHING_LINE = "All chat context across every channel";
+export const EVERYTHING_LINE = "Toutes tes discussions, tous sujets confondus";
 
 /**
  * Only the exact stored `open` starts a group open. A key never written, or storage this browser will
@@ -195,7 +199,7 @@ export function MenuSheet({
             >
               <IconStack2 size={24} stroke={1.9} />
             </span>
-            <RowText line={EVERYTHING_LINE} name="Everything" wrap />
+            <RowText line={EVERYTHING_LINE} name="Tout" wrap />
           </Link>
           {/*
            * Only the channels scroll (parity-spec 1.1), and Archived's rows once it is open. New
@@ -209,7 +213,7 @@ export function MenuSheet({
             >
               {bot === undefined || list.isPending ? null : list.error ? (
                 <p className="type-sub px-3 py-2 text-duet-red" role="alert">
-                  Couldn't load your channels. Reload the page.
+                  Impossible de charger tes sujets. Recharge la page.
                 </p>
               ) : current.length > 0 ? (
                 /*
@@ -217,7 +221,7 @@ export function MenuSheet({
                  * Everything's icon: these are the parts of the one thread, not threads beside it.
                  */
                 <ul
-                  aria-label="Channels"
+                  aria-label="Sujets"
                   className="ml-[21px] flex flex-col border-duet-ink-3/40 border-l pl-1.5"
                 >
                   {current.map((channel) => (
@@ -235,7 +239,7 @@ export function MenuSheet({
                 type="button"
               >
                 <RowIcon name="plus" />
-                New channel
+                Nouveau sujet
               </button>
             ) : null}
             {away.length > 0 || earlier.length > 0 ? (
@@ -249,7 +253,7 @@ export function MenuSheet({
                     type="button"
                   >
                     <IconArchive />
-                    Archived
+                    Archivés
                     <IconChevronRight
                       aria-hidden
                       className={cn(
@@ -264,7 +268,7 @@ export function MenuSheet({
                   hidden={!archived.open}
                   id={archived.id}
                 >
-                  <ul aria-label="Archived channels" className="flex flex-col">
+                  <ul aria-label="Sujets archivés" className="flex flex-col">
                     {away.map((channel) => (
                       <li className="flex items-center gap-1" key={channel.id}>
                         <ChannelLink
@@ -273,7 +277,7 @@ export function MenuSheet({
                           onOpen={close}
                         />
                         <button
-                          aria-label={`Unarchive ${channel.name}`}
+                          aria-label={`Désarchiver ${channel.name}`}
                           className="type-label shrink-0 rounded-full px-3 py-1.5 font-semibold text-duet-ink-2 outline-none transition-colors hover:bg-duet-tile focus-visible:ring-3 focus-visible:ring-duet-violet/40 disabled:opacity-50"
                           disabled={
                             unarchive.isPending &&
@@ -287,7 +291,7 @@ export function MenuSheet({
                           }
                           type="button"
                         >
-                          Unarchive
+                          Désarchiver
                         </button>
                       </li>
                     ))}
@@ -299,10 +303,10 @@ export function MenuSheet({
                         aria-hidden
                         className="type-label mt-2 px-3 pb-1 font-medium text-duet-ink-2"
                       >
-                        Earlier conversations
+                        Anciennes discussions
                       </p>
                       <ul
-                        aria-label="Earlier conversations"
+                        aria-label="Anciennes discussions"
                         className="flex flex-col"
                       >
                         {earlier.map((conversation) => (
@@ -342,7 +346,7 @@ export function MenuSheet({
                   name="chevronRight"
                   size={22}
                 />
-                Manage
+                Gérer
                 {/* Closed, the group would hide the Bots badge, so the badge rides on Manage instead. */}
                 {manage.open ? null : <BotsNavBadge />}
               </button>
@@ -369,7 +373,7 @@ export function MenuSheet({
                   to="/admin"
                 >
                   <RowIcon name="shieldLock" />
-                  Admin
+                  Administration
                 </Link>
               ) : null}
             </div>
@@ -380,7 +384,7 @@ export function MenuSheet({
               to="/settings"
             >
               <RowIcon name="settings" />
-              Settings
+              Réglages
             </Link>
             {capabilities?.localEvaluation === false ? (
               <button
@@ -394,7 +398,7 @@ export function MenuSheet({
                 type="button"
               >
                 <RowIcon name="logout" />
-                Sign out
+                Se déconnecter
               </button>
             ) : null}
           </div>

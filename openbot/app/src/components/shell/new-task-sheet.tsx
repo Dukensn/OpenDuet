@@ -59,7 +59,7 @@ export function NewTaskSheet({
     botId: bot.id,
     instruction: [instructionPrefix, instruction].filter(Boolean).join("\n\n"),
   };
-  const question = asked ?? `What should ${bot.name} do?`;
+  const question = asked ?? `Que doit faire ${bot.name} ?`;
   /*
    * The caret on the starter's blank: set before the field takes focus, and again as it does, since
    * focusing a field can put its caret back at the start.
@@ -102,7 +102,7 @@ export function NewTaskSheet({
                 {question}
               </DialogPrimitive.Title>
               <button
-                aria-label="Close"
+                aria-label="Fermer"
                 className="grid size-11 shrink-0 place-items-center rounded-full text-duet-ink-2 outline-none transition-colors hover:bg-duet-tile focus-visible:ring-3 focus-visible:ring-duet-violet/40 disabled:opacity-50"
                 disabled={busy}
                 onClick={() => presence.close(onClose)}
@@ -139,7 +139,7 @@ export function NewTaskSheet({
                     startNow();
                   }
                 }}
-                placeholder="Draft a reply, find a time, chase a payment…"
+                placeholder="Trouver une idée de vidéo, écrire un script, faire une veille…"
                 ref={field}
                 value={draft}
               />
@@ -159,14 +159,14 @@ export function NewTaskSheet({
                     });
                   }}
                 >
-                  Save for Up next
+                  Garder pour À venir
                 </PillButton>
                 <PillButton
                   disabled={busy || !instruction}
                   primary
                   type="submit"
                 >
-                  Start now
+                  Lancer maintenant
                 </PillButton>
               </div>
             </form>

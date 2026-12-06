@@ -206,7 +206,7 @@ export function MicOrb({
   still = false,
 }: {
   className?: string;
-  /** Ocean is OpenDuet's own; another Bot wears one of the others (`AbstractAvatar`). */
+  /** Ocean is Amend3's own (orange); another Bot wears one of the others (`AbstractAvatar`). */
   colour?: OrbColour;
   keystrokes?: number;
   size: number;

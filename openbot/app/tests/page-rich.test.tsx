@@ -328,7 +328,7 @@ test("full-page actions copy a link, prefill revision, start a task, and delete;
   expect(
     (within(revise).getByRole("textbox") as HTMLTextAreaElement).value,
   ).toContain("Revise “Kiln plan”: …");
-  fireEvent.click(within(revise).getByRole("button", { name: "Close" }));
+  fireEvent.click(within(revise).getByRole("button", { name: "Fermer" }));
   await waitFor(() =>
     expect(
       view.queryByRole("dialog", { name: "What should change?" }),

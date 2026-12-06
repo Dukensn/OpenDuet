@@ -358,7 +358,7 @@ function describeAttachments(attachments: readonly Attachment[]): string {
  */
 const THREAD_LOCKED = /\bthread\b.*\block/i;
 const STILL_FINISHING =
-  "OpenDuet is still finishing something. Send this again when it's done.";
+  "Amend3 is still finishing something. Send this again when it's done.";
 
 export function ChannelChat({
   channel,

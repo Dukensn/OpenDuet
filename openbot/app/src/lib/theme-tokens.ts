@@ -1,5 +1,5 @@
 /**
- * OpenDuet's colour tokens as data, for what cannot read the stylesheet: the interface a Bot writes
+ * Amend3's colour tokens (black and white, in the style of ChatGPT) as data, for what cannot read the stylesheet: the interface a Bot writes
  * runs in a sandboxed frame with no access to `styles.css`, so the prompt that tells it how to look
  * (`lib/copilot/generative-ui.ts`) is built from these.
  *
@@ -27,43 +27,43 @@ export type ThemeTokens = {
 };
 
 export const LIGHT_TOKENS: ThemeTokens = {
-  surface: "#f6f6f8",
+  surface: "#ffffff",
   card: "#ffffff",
-  bubble: "#ececf0",
-  tile: "#f1f1f4",
-  ink: "#18181b",
-  "ink-2": "#55555e",
-  "ink-3": "#6b6b75",
-  hair: "rgb(24 24 27 / 9%)",
-  accent: "#6430ab",
-  "accent-soft": "#f0ebfa",
+  bubble: "#f4f4f4",
+  tile: "#f4f4f4",
+  ink: "#0d0d0d",
+  "ink-2": "#5d5d5d",
+  "ink-3": "#6b6b6b",
+  hair: "rgb(0 0 0 / 10%)",
+  accent: "#0d0d0d",
+  "accent-soft": "#ececec",
   "on-accent": "#ffffff",
   "status-done": "#147a3a",
-  "status-needs": "#a34a06",
+  "status-needs": "#8a6100",
   "status-working": "#1d4ed8",
   "status-problem": "#b91c1c",
-  black: "#111114",
+  black: "#0d0d0d",
   "on-black": "#ffffff",
 };
 
 export const DARK_TOKENS: ThemeTokens = {
-  surface: "#111113",
-  card: "#1c1c1f",
-  bubble: "#26262b",
-  tile: "#26262b",
-  ink: "#f4f4f5",
-  "ink-2": "#a1a1aa",
-  "ink-3": "#8e8e98",
+  surface: "#212121",
+  card: "#2a2a2a",
+  bubble: "#303030",
+  tile: "#2f2f2f",
+  ink: "#ececec",
+  "ink-2": "#b4b4b4",
+  "ink-3": "#9b9b9b",
   hair: "rgb(255 255 255 / 10%)",
-  accent: "#b49ae8",
-  "accent-soft": "#2a2140",
-  "on-accent": "#1a1033",
+  accent: "#ececec",
+  "accent-soft": "#3a3a3a",
+  "on-accent": "#0d0d0d",
   "status-done": "#4ade80",
   "status-needs": "#fbbf24",
   "status-working": "#7aa2ff",
   "status-problem": "#f87171",
-  black: "#f4f4f5",
-  "on-black": "#111114",
+  black: "#ececec",
+  "on-black": "#0d0d0d",
 };
 
 /** The type scale in px (parity-spec 2.3), the sizes the app's `type-*` utilities draw at 16px. */

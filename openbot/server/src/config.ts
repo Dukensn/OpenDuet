@@ -3,6 +3,8 @@
  * for durable threads and memory. Configuration the product cannot function without belongs at the
  * boot boundary.
  */
+
+import { networkInterfaces } from "node:os";
 import {
   isLearningContainerId,
   type LearningTarget,
@@ -13,7 +15,6 @@ import {
   listenHosts,
 } from "@openbot/shared/listen-host";
 import { listenPort } from "@openbot/shared/listen-port";
-import { networkInterfaces } from "node:os";
 import { singleUserEnabled } from "./auth/dev-actor";
 import { normalizeDomain } from "./auth/email-domain";
 import { organizationAuthority } from "./auth/organization";
@@ -27,10 +28,17 @@ import type { BrokerProvider } from "./plugins/access";
 import { type VoiceConfig, voiceConfig } from "./voice/config";
 import { type WebBotAuth, webBotAuthFromEnv } from "./web-bot-auth";
 
+/**
+ * How conversations are kept. Always in this deployment's own Postgres now (see `threads/`).
+ *
+ * `intelligence` is only present when a deployment still configures CopilotKit Intelligence, for
+ * the leftovers that can use it (the Learning probe and the entitlement line at boot). Nothing that
+ * runs or reads a conversation needs it.
+ */
 export type RuntimeCapabilities = {
-  mode: "intelligence";
+  mode: "local";
   durableHistory: true;
-  intelligence: IntelligenceSettings;
+  intelligence?: IntelligenceSettings;
 };
 
 /**
@@ -976,17 +984,10 @@ function oktaAuth(
 }
 
 /**
- * Resolve the Intelligence contract, or refuse to start.
+ * Resolve the optional Intelligence contract.
  *
- * The three addressing values are required together. A partial set is the more dangerous shape than
- * none at all: it means somebody intended to configure Intelligence and got it wrong, so failing on
- * the partial set alone (as this did) let a completely unconfigured deployment through as if that
- * were a choice.
- *
- * COPILOTKIT_LICENSE_TOKEN IS NO LONGER ONE OF THEM. Managed Intelligence issues a single project
- * key and derives entitlement from it, and requiring a second credential here sent people hunting
- * for a token the platform had stopped handing out. It is still read and still forwarded when a
- * deployment sets one, which is what a self-hosted Intelligence with its own licence needs.
+ * None at all is the normal case: conversations live in Postgres. A partial set still refuses to
+ * start, because it means somebody meant to configure Intelligence and got it wrong.
  */
 function runtimeCapabilities(environment: Environment): RuntimeCapabilities {
   const settings = {
@@ -995,23 +996,24 @@ function runtimeCapabilities(environment: Environment): RuntimeCapabilities {
     apiKey: optional(environment, "INTELLIGENCE_API_KEY"),
     licenseToken: optional(environment, "COPILOTKIT_LICENSE_TOKEN"),
   };
-
-  const missing = Object.entries({
+  const required = {
     INTELLIGENCE_API_URL: settings.apiUrl,
     INTELLIGENCE_GATEWAY_WS_URL: settings.gatewayWsUrl,
     INTELLIGENCE_API_KEY: settings.apiKey,
-  })
+  };
+  const missing = Object.entries(required)
     .filter(([, value]) => !value)
     .map(([name]) => name);
 
+  if (missing.length === Object.keys(required).length)
+    return { mode: "local", durableHistory: true };
   if (missing.length > 0) {
     throw new Error(
-      `CopilotKit Intelligence is required and is not configured. Missing: ${missing.join(", ")}`,
+      `CopilotKit Intelligence is partly configured. Set all three of its values, or none. Missing: ${missing.join(", ")}`,
     );
   }
-
   return {
-    mode: "intelligence",
+    mode: "local",
     durableHistory: true,
     intelligence: settings as IntelligenceSettings,
   };

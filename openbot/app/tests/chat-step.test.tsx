@@ -309,7 +309,7 @@ const ANSWERED = [
 describe("the pill under the orb", () => {
   test("names the running step while the Bot works, and fades out when the turn ends", async () => {
     const { view, show, pill } = renderHeader(<Chat busy messages={RUNNING} />);
-    await view.findByRole("link", { name: /chat$/ });
+    await view.findByRole("link", { name: /^Discussion avec / });
     expect(pill()?.textContent).toBe("Searching the web");
     expect(pill()?.getAttribute("data-shown")).toBe("true");
     expect(pill()?.getAttribute("aria-hidden")).toBeNull();
@@ -326,7 +326,7 @@ describe("the pill under the orb", () => {
 
   test("rests hidden with nobody reporting, inside a live region that is already there", async () => {
     const { view, pill } = renderHeader(null);
-    await view.findByRole("link", { name: /chat$/ });
+    await view.findByRole("link", { name: /^Discussion avec / });
     expect(view.container.querySelector("[aria-live='polite']")).not.toBeNull();
     expect(pill()?.getAttribute("data-shown")).toBe("false");
     expect(pill()?.textContent).toBe("");
@@ -334,7 +334,7 @@ describe("the pill under the orb", () => {
 
   test("is gone with Chat, mid-turn included", async () => {
     const { view, show, pill } = renderHeader(<Chat busy messages={RUNNING} />);
-    await view.findByRole("link", { name: /chat$/ });
+    await view.findByRole("link", { name: /^Discussion avec / });
     expect(pill()?.getAttribute("data-shown")).toBe("true");
 
     show(null);
@@ -343,7 +343,7 @@ describe("the pill under the orb", () => {
 
   test("is only on the floating header", async () => {
     const { view } = renderHeader(<Chat busy messages={RUNNING} />, false);
-    await view.findByRole("link", { name: /chat$/ });
+    await view.findByRole("link", { name: /^Discussion avec / });
     expect(view.container.querySelector("[aria-live='polite']")).toBeNull();
   });
 });
