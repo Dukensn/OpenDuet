@@ -16,6 +16,7 @@ on:
       # Not in the image.
       - "!workers/openjutsu/test/**"
       - "!workers/openjutsu/README.md"
+      - "!workers/openjutsu/download-models.sh"
       - ".github/workflows/openjutsu-image.yml"
 
 permissions:

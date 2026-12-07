@@ -13,8 +13,11 @@ MODELS="$ROOT/models"
 mkdir -p "$MODELS"/{diffusion_models,text_encoders,vae,checkpoints,loras}
 
 if ! command -v hf >/dev/null; then
-  pip install -q "huggingface_hub[hf_xet]>=0.34"
+  pip install -q "huggingface_hub>=0.34"
 fi
+# Plain HTTP streaming. Xet buffers large chunks in memory and got the download killed on an 8 GB
+# pod; over HTTP it still ran at about 200 MB/s on the volume.
+export HF_HUB_DISABLE_XET=1
 export HF_HUB_ENABLE_HF_TRANSFER=0
 
 # dépôt | fichier dans le dépôt | révision | dossier sous models/ | sha256 (lu sur Hugging Face)
