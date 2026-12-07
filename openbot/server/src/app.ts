@@ -476,6 +476,8 @@ export function createApp(
   identity?: IdentityStore,
   /** The GitHub sign-in callback, built by the caller; mounted behind requireUser ahead of /api/identity. */
   identityGithubCallback?: Hono<{ Variables: AppVariables }>,
+  /** Amend3: grants a just-connected app's tools to the agents. See plugins/preconfigured.ts. */
+  afterPluginConnect?: (serverId: string, userId: string) => Promise<void>,
 ) {
   const app = new Hono<{ Variables: AppVariables }>();
   /*
@@ -1817,6 +1819,7 @@ export function createApp(
           botsMayCallBack: Boolean(config.agentToolToken),
           publicUrl: config.publicUrl,
           appUrl: config.appUrl,
+          afterConnect: afterPluginConnect,
         },
         composio,
         coworker?.shared,

@@ -19,7 +19,7 @@ import { Route as ConnectedAccountRoute } from "@/routes/_authed/_app/connection
  *
  * The parameter's only sender is the per-action verifier's redirect, so it reports a consent that
  * has just completed. Left in the address bar it is read again on every reload and back-navigation,
- * and "You just authorized X" is redrawn about a consent that may be hours old.
+ * and "Tu viens d'autoriser X" is redrawn about a consent that may be hours old.
  *
  * BOTH HALVES ARE PINNED, because the value feeds two readers: the landing notice and the grant
  * list's `data-landed` mark. A strip that reads the value live would pass a URL-only assertion and
@@ -191,7 +191,7 @@ for (const accountMode of [null, "shared"] as const) {
 
     // The notice survives the strip.
     const notice = await view.findByRole("status");
-    expect(notice.textContent).toBe("You just authorized Gmail.ListEmails.");
+    expect(notice.textContent).toBe("Tu viens d'autoriser Gmail.ListEmails.");
 
     // Half two: the grant list, drawn only now — after the strip — still marks the landed row.
     api.release();

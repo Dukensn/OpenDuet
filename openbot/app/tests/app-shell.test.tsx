@@ -436,6 +436,8 @@ test("the drawer reads Everything, the channels, New channel, Archived folded, t
   const dialog = await view.findByRole("dialog");
   await within(dialog).findByRole("link", { name: /Kiln move/ });
   expect(menuRows(dialog)).toEqual([
+    "Tâches",
+    "Créations",
     `Tout${EVERYTHING_LINE}`,
     `Kiln move${kiln.purpose}`,
     `Glazes${glazes.purpose}`,
@@ -762,6 +764,8 @@ test("with no channels yet the drawer is Everything and New channel, and no Arch
   const dialog = await view.findByRole("dialog");
   await within(dialog).findByRole("button", { name: "Nouveau sujet" });
   expect(menuRows(dialog)).toEqual([
+    "Tâches",
+    "Créations",
     `Tout${EVERYTHING_LINE}`,
     "Nouveau sujet",
     "Gérer",

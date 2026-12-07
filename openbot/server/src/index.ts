@@ -220,6 +220,10 @@ import { createComposioClient } from "./plugins/composio-adapter";
 import { backfillBrokeredLogos } from "./plugins/logos";
 import { redirectUriFor } from "./plugins/oauth";
 import {
+  grantPreconfiguredToolsAfterConnect,
+  preconfigureConnections,
+} from "./plugins/preconfigured";
+import {
   arcadeVerifierNotice,
   selectProviderWiring,
   storedProvider,
@@ -1027,6 +1031,28 @@ if (composio) {
     );
   });
 }
+
+/*
+ * Amend3: every connector the creator needs is already there, so the Connexions page is only
+ * « Connecter » buttons. In the background: a vendor that is down must not hold up startup.
+ */
+const amend3AgentIds = tenantPackage.agents.map((agent) => agent.id);
+void preconfigureConnections({
+  store: pluginStore,
+  agentIds: amend3AgentIds,
+  composio: composio
+    ? {
+        store: pluginStore,
+        composio,
+        activeProvider: composio.provider,
+        activeVendor: BROKERED_PROFILE[composio.provider].vendor,
+      }
+    : undefined,
+}).catch((error: unknown) => {
+  console.warn(
+    `Amend3: connectors could not be preconfigured (${String(error)}).`,
+  );
+});
 
 /**
  * Routines, and the one moment its tools are told what to act on.
@@ -2797,6 +2823,13 @@ const app = createApp(
 
   identityStore,
   identityGithubCallback,
+  (serverId, userId) =>
+    grantPreconfiguredToolsAfterConnect({
+      store: pluginStore,
+      serverId,
+      userId,
+      agentIds: amend3AgentIds,
+    }),
 );
 
 const { addresses: listening } = startHttpServer({

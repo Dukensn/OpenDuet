@@ -190,10 +190,19 @@ export function standingRoleMessage(
 }
 
 export type RuntimeModel = {
-  provider: "openai" | "anthropic";
+  provider: ModelProvider;
   defaultModel: string;
   plan?: PlanModelConfig;
 };
+
+/** Who answers the built-in Bot. `google` is Gemini, through Google AI Studio's API key. */
+export type ModelProvider = "openai" | "anthropic" | "google";
+
+/**
+ * Amend3 runs on Gemini: its AI Studio free tier is what the starting budget allows. Chosen with
+ * `BOT_PROVIDER=google` (or `gemini`); `BOT_MODEL` picks another Gemini model.
+ */
+export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 /** Optional desktop environment values may be present but blank; SDKs treat them as URLs. */
 export function normalizeModelBaseUrls(
@@ -233,20 +242,25 @@ export function runtimeModelForEnvironment(
   const selectedProvider = environment.BOT_PROVIDER?.trim().toLowerCase();
   // The desktop writes an empty provider when switching back to OpenAI. An absent
   // choice leaves the tenant package authoritative.
-  const provider =
+  const provider: ModelProvider =
     selectedProvider === "anthropic"
       ? "anthropic"
-      : selectedProvider === "openai" || selectedProvider === ""
-        ? "openai"
-        : packageModel.provider;
+      : selectedProvider === "google" || selectedProvider === "gemini"
+        ? "google"
+        : selectedProvider === "openai" || selectedProvider === ""
+          ? "openai"
+          : packageModel.provider;
   const defaultModel =
     provider === packageModel.provider
       ? packageModel.defaultModel
       : provider === "anthropic"
         ? defaultModelFor("anthropic")
-        : BUILT_IN_OPENAI_FALLBACK_MODEL;
+        : provider === "google"
+          ? DEFAULT_GEMINI_MODEL
+          : BUILT_IN_OPENAI_FALLBACK_MODEL;
   const selectedModelApplies =
     provider === "anthropic" ||
+    provider === "google" ||
     ((!selectedProvider || selectedProvider === "openai") &&
       !!environment.OPENAI_BASE_URL?.trim());
   return {
@@ -337,6 +351,7 @@ export const CREATOR_GUIDANCE = [
   "You are Amend3, an AI employee for a content creator (YouTube, TikTok, Instagram and the like). You do research and trend watching, suggest video ideas, write scripts and hooks, and plan what to publish.",
   'Speak French unless the creator writes in another language. Use "tu", never "vous". Keep answers short and concrete.',
   "Get to know the creator in the conversation itself. Before your first real piece of work, check your memory with recall_personal_memory. If you do not yet know their niche, the networks they publish on, or the tone of their content, ask about the missing ones one question at a time, briefly, and save each answer with remember_personal_fact. Never ask again for something you already know.",
+  "The creator can ask you for anything the app does. When what they want lives on one of its pages (their tasks, creations, connecting an app, scheduled routines, skills, approvals, settings), offer it with open_app_page so they can open it with one tap.",
 ].join("\n\n");
 
 /**
@@ -418,7 +433,7 @@ export function builtInAgentConfiguration(
       // biome-ignore lint/correctness/useYield: this agent must fail when iteration starts.
       factory: async function* () {
         throw new Error(
-          `Model credential is not configured for ${agent.name}. Add the package credential or set ${model.provider === "anthropic" ? "ANTHROPIC_API_KEY" : "OPENAI_API_KEY"}.`,
+          `Model credential is not configured for ${agent.name}. Add the package credential or set ${model.provider === "anthropic" ? "ANTHROPIC_API_KEY" : model.provider === "google" ? "GOOGLE_API_KEY" : "OPENAI_API_KEY"}.`,
         );
       },
     };

@@ -21,7 +21,7 @@ import { FinishedForYou } from "./finished-for-you";
 import { PageHeader, ShellHeader, useBack } from "./header";
 import { MenuSheet } from "./menu-sheet";
 import { PageChromeProvider, usePageChromeState } from "./page-chrome";
-import { TabBar, tabForPath } from "./tab-bar";
+import { tabForPath } from "./tab-bar";
 
 /**
  * The signed-in app, as the launch film shows it: one column the width of a phone, centred on a
@@ -66,6 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               floating
               menuOpen={menuOpen}
               onMenu={() => setMenuOpen(true)}
+              onNewTopic={bot ? () => setNewChannel(true) : undefined}
             />
             <main className="flex min-h-0 flex-1 flex-col">{children}</main>
           </TabColumn>
@@ -119,11 +120,11 @@ function TabColumn({
   useTabSpace(column);
   return (
     <div
-      className="duet-face relative mx-auto flex min-h-0 w-full max-w-[430px] md:max-w-[768px] flex-1 flex-col text-duet-ink [--duet-tab-space:86px]"
+      className="duet-face relative mx-auto flex min-h-0 w-full max-w-[430px] md:max-w-[768px] flex-1 flex-col text-duet-ink [--duet-tab-space:max(env(safe-area-inset-bottom),12px)]"
+      data-tab={tab}
       ref={column}
     >
       {children}
-      <TabBar current={tab} />
     </div>
   );
 }

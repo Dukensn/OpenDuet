@@ -26,6 +26,7 @@ import { useDuetChannels } from "@/lib/duet-channels/use-channel";
 import { appConfig } from "@/lib/generated/application-config";
 import { cn } from "@/lib/utils";
 import { queryClient } from "@/query-client";
+import { useWaitingTasks } from "./header";
 
 type Page = {
   label: string;
@@ -137,6 +138,7 @@ export function MenuSheet({
   const { bot, list } = useDuetChannels();
   const unarchive = useMutation(archiveDuetChannelMutationOptions(queryClient));
   const close = () => onOpenChange(false);
+  const waiting = useWaitingTasks();
   // In the order they were made, so a channel keeps its place however recently it was used.
   const channels = [...(list.data?.channels ?? [])].sort((a, b) =>
     a.createdAt.localeCompare(b.createdAt),
@@ -185,6 +187,40 @@ export function MenuSheet({
           aria-label="Menu"
           className="flex min-h-0 flex-1 flex-col px-3 pb-4"
         >
+          {/*
+           * Where the tab bar used to be. Tasks first, with the count the menu disc also wears, so
+           * "ton sujet du jour est prêt" is one tap away.
+           */}
+          <Link
+            activeProps={{ className: "bg-duet-tile" }}
+            aria-label={
+              waiting > 0 ? `Tâches, ${waiting} en attente` : "Tâches"
+            }
+            className={ROW}
+            onClick={close}
+            to="/tasks"
+          >
+            <RowIcon name="tasks" />
+            Tâches
+            {waiting > 0 ? (
+              <span
+                aria-hidden
+                className="type-caption ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-duet-accent px-1.5 font-semibold text-duet-on-accent tabular-nums"
+              >
+                {waiting}
+              </span>
+            ) : null}
+          </Link>
+          <Link
+            activeProps={{ className: "bg-duet-tile" }}
+            className={ROW}
+            onClick={close}
+            to="/make"
+          >
+            <RowIcon name="sparkle" />
+            Créations
+          </Link>
+          <div className="my-2 border-duet-hair border-t" />
           {/* Exact, as on the tab bar, so Everything is marked current on Chat alone. */}
           <Link
             activeOptions={{ exact: true }}

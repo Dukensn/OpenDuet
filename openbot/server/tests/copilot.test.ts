@@ -225,6 +225,29 @@ describe("deployment model selection", () => {
    * not the same source: OpenAI's is the built-in Bot's own (it speaks the Responses API), Anthropic's
    * is the shared spec's. See BUILT_IN_OPENAI_FALLBACK_MODEL in copilot.ts.
    */
+  test.each([{ BOT_PROVIDER: "google" }, { BOT_PROVIDER: " Gemini " }])(
+    "Amend3 runs on Gemini when the provider names Google: %j",
+    (environment) => {
+      const model = runtimeModelForEnvironment(
+        { provider: "openai", defaultModel: "gpt-from-package" },
+        environment,
+      );
+      expect(model.provider).toBe("google");
+      expect(model.defaultModel).toBe("gemini-3.5-flash-lite");
+    },
+  );
+
+  test("BOT_MODEL picks another Gemini model", () => {
+    const model = runtimeModelForEnvironment(
+      { provider: "openai", defaultModel: "gpt-from-package" },
+      { BOT_PROVIDER: "google", BOT_MODEL: " gemini-3.8-flash " },
+    );
+    expect(model).toMatchObject({
+      provider: "google",
+      defaultModel: "gemini-3.8-flash",
+    });
+  });
+
   test("switched to OpenAI with no model named, the built-in Bot falls back to its own OpenAI model", () => {
     const model = runtimeModelForEnvironment(
       { provider: "anthropic", defaultModel: "claude-from-package" },

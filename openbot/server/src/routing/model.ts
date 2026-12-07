@@ -21,7 +21,9 @@ export function createModelCompleter(deps: {
     const response = await fetch(
       anthropic
         ? anthropicMessagesUrl(process.env)
-        : chatCompletionsUrl(process.env),
+        : deps.model.provider === "google"
+          ? GEMINI_CHAT_COMPLETIONS_URL
+          : chatCompletionsUrl(process.env),
       {
         method: "POST",
         headers: {
@@ -104,6 +106,14 @@ export function chatCompletionsUrl(
     ? `${base}/chat/completions`
     : `${base}/v1/chat/completions`;
 }
+
+/**
+ * Gemini's OpenAI-compatible endpoint. The built-in Bot reaches Gemini through the runtime's own
+ * Google provider; this small JSON call only needs `/chat/completions`, which Google serves here
+ * with the AI Studio key as a Bearer token and `response_format` supported.
+ */
+export const GEMINI_CHAT_COMPLETIONS_URL =
+  "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 
 /** Native Anthropic endpoint, accepting the same versioned base URL as the runtime. */
 export function anthropicMessagesUrl(

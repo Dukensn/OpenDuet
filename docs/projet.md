@@ -119,6 +119,13 @@ Budget de départ : 33 $.
 - Les conversations sont rangées dans nos propres tables (`chat_threads`), plus chez CopilotKit.
 - Dès la V2 : plusieurs agents, calendrier éditorial et apprentissage automatique.
 - Dès la V1 : l'agent navigue sur internet avec Firecrawl.
+- **Connexions préconfigurées** : le serveur ajoute lui-même les connecteurs au démarrage ; le créateur
+  n'a plus qu'à cliquer sur « Connecter ».
+  - Prêts tout de suite, sans compte : Firecrawl, Exa, Parallel, Routines.
+  - Un clic avec son compte : Notion, Higgsfield.
+  - Après un réglage unique par le propriétaire : Google Drive, Gmail et Agenda (client OAuth Google) ;
+    YouTube, Instagram, Facebook, TikTok, LinkedIn et X (clé Composio).
+  - Plus tard : ElevenLabs et HyperFrames.
 
 ## Décisions encore ouvertes
 

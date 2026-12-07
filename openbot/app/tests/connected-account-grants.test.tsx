@@ -588,7 +588,7 @@ test("a Shared app landing from a consent names the action and marks its row", a
   const view = renderScreen("?action=Gmail.ListEmails");
 
   const notice = await view.findByRole("status");
-  expect(notice.textContent).toBe("You just authorized Gmail.ListEmails.");
+  expect(notice.textContent).toBe("Tu viens d'autoriser Gmail.ListEmails.");
   expect(notice.getAttribute("data-landed-action")).toBe("Gmail.ListEmails");
 
   // And the row itself is the marked one, with no search typed to find it by.
@@ -734,7 +734,7 @@ test("on Arcade the grant list says nothing of Composio, in text or attributes",
 test("a Composio deployment draws no grant list and never reads the grants", async () => {
   install({ provider: "composio", connected: true, grants: GMAIL });
   const view = renderScreen();
-  await view.findByText("Disconnect");
+  await view.findByText("Déconnecter");
   await new Promise((resolve) => setTimeout(resolve, 50));
   expect(view.container.querySelector("[data-action]")).toBeNull();
   expect(view.queryByLabelText("Search actions")).toBeNull();
@@ -757,7 +757,7 @@ test("a broker named arcade that authorizes no action draws no grant list", asyn
     grants: GMAIL,
   });
   const view = renderScreen();
-  await view.findByText("Disconnect");
+  await view.findByText("Déconnecter");
   await new Promise((resolve) => setTimeout(resolve, 50));
   expect(view.container.querySelector("[data-action]")).toBeNull();
   expect(view.queryByLabelText("Search actions")).toBeNull();
