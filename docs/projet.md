@@ -133,7 +133,7 @@ Budget de départ : 33 $.
   - La licence MiniMax H3 exclut les États-Unis, l'Union européenne (France et Antilles françaises
     comprises), le Royaume-Uni et la Corée du Sud. **La fonction est masquée pour ces pays**
     (pays du numéro de téléphone et adresse IP) ; tout le reste de l'app y reste disponible.
-  - Les serveurs Openjutsu tournent hors de ces pays : en Islande (EUR-IS-1 ou EUR-IS-2), sur une
+  - Les serveurs Openjutsu tournent hors de ces pays : en Islande (EUR-IS-1, le seul centre islandais qui accepte les volumes réseau), sur une
     RTX PRO 6000 de 96 Go (format nvfp4, cartes Blackwell uniquement).
   - Modèles : 46,35 Go au total ; prévoir un volume d'environ 60 Go avec ComfyUI.
   - Obligations de la licence : afficher « MiniMax H3 » dans l'interface, joindre les licences
