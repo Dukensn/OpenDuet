@@ -13,6 +13,9 @@ on:
     branches: [main, ccr-658895ca-4r8hj1]
     paths:
       - "workers/openjutsu/**"
+      # Not in the image.
+      - "!workers/openjutsu/test/**"
+      - "!workers/openjutsu/README.md"
       - ".github/workflows/openjutsu-image.yml"
 
 permissions:
