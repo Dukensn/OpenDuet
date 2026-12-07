@@ -24,7 +24,9 @@ describe("Gemini as the deployment's model", () => {
   });
 
   test("the availability check asks Google with the AI Studio header", async () => {
-    let asked: { url: string; headers: Record<string, string> } | null = null;
+    // Asserted, not annotated: TypeScript would otherwise narrow `asked` to `null`, unaware that
+    // the fetch stub assigns it.
+    let asked = null as { url: string; headers: Record<string, string> } | null;
     const outcome = await reportModelAvailability({
       provider: "google",
       model: "gemini-3.5-flash-lite",
