@@ -8,7 +8,9 @@ name: openjutsu image
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    # TEMPORARY: the working branch is listed so the image can be built and tested before it
+    # reaches main, where workflow_dispatch becomes available. Remove it after the first test.
+    branches: [main, ccr-658895ca-4r8hj1]
     paths:
       - "workers/openjutsu/**"
       - ".github/workflows/openjutsu-image.yml"
