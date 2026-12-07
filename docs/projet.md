@@ -126,6 +126,23 @@ Budget de départ : 33 $.
   - Après un réglage unique par le propriétaire : Google Drive, Gmail et Agenda (client OAuth Google) ;
     YouTube, Instagram, Facebook, TikTok, LinkedIn et X (clé Composio).
   - Plus tard : ElevenLabs et HyperFrames.
+- **Le studio de génération (image, vidéo, remplacement de personnage) se construit dans Amend3**,
+  comme moteur de la page « Créations », pas comme une app à part.
+- **Remplacement de personnage : Openjutsu** (MiniMax H3 + SAM 3.1, workflow ComfyUI de Comfy-Org),
+  hébergé sur RunPod Serverless.
+  - La licence MiniMax H3 exclut les États-Unis, l'Union européenne (France et Antilles françaises
+    comprises), le Royaume-Uni et la Corée du Sud. **La fonction est masquée pour ces pays**
+    (pays du numéro de téléphone et adresse IP) ; tout le reste de l'app y reste disponible.
+  - Les serveurs Openjutsu tournent hors de ces pays : en Islande (EUR-IS-1 ou EUR-IS-2), sur une
+    RTX PRO 6000 de 96 Go (format nvfp4, cartes Blackwell uniquement).
+  - Modèles : 46,35 Go au total ; prévoir un volume d'environ 60 Go avec ComfyUI.
+  - Obligations de la licence : afficher « MiniMax H3 » dans l'interface, joindre les licences
+    MiniMax et SAM, conditions d'utilisation reprenant leurs interdictions, garde-fous contre
+    l'usurpation d'identité et les mineurs, bouton « Signaler », mention « généré par IA » sur
+    toute publication.
+  - Alternative libre gardée en réserve : Wan 2.2 Animate (Apache 2.0, ≈ 27 Go, cartes de 48 Go).
+- **Vidéo simple et images, au lancement** : modèles payés à l'appel de RunPod (Public Endpoints),
+  sans frais fixes ; on hébergera nous-mêmes un modèle quand le volume le justifiera.
 
 ## Décisions encore ouvertes
 
