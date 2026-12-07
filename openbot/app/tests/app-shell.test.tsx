@@ -15,7 +15,7 @@ import type { ReactNode } from "react";
 import { Channel } from "@/components/app-sidebar/channel";
 import {
   ARCHIVED_STORAGE_KEY,
-  EVERYTHING_LINE,
+  MAIN_CONVERSATION,
   MANAGE_STORAGE_KEY,
   MenuSheet,
 } from "@/components/shell/menu-sheet";
@@ -438,7 +438,7 @@ test("the drawer reads Everything, the channels, New channel, Archived folded, t
   expect(menuRows(dialog)).toEqual([
     "Tâches",
     "Créations",
-    `Tout${EVERYTHING_LINE}`,
+    MAIN_CONVERSATION,
     `Kiln move${kiln.purpose}`,
     `Glazes${glazes.purpose}`,
     "Nouveau sujet",
@@ -449,7 +449,9 @@ test("the drawer reads Everything, the channels, New channel, Archived folded, t
   ]);
   // Everything is Chat, the one thread.
   expect(
-    within(dialog).getByRole("link", { name: /Tout/ }).getAttribute("href"),
+    within(dialog)
+      .getByRole("link", { name: MAIN_CONVERSATION })
+      .getAttribute("href"),
   ).toBe("/");
   expect(
     within(dialog)
@@ -571,7 +573,7 @@ test("conversations from before channels are not channels: they sit under Archiv
   );
   const dialog = await view.findByRole("dialog");
   const channels = await within(dialog).findByRole("list", {
-    name: "Sujets",
+    name: "Discussions récentes",
   });
   // Only what was made as a channel is one; no row is named after the Bot.
   expect(within(channels).getAllByRole("link")).toHaveLength(1);
@@ -766,7 +768,7 @@ test("with no channels yet the drawer is Everything and New channel, and no Arch
   expect(menuRows(dialog)).toEqual([
     "Tâches",
     "Créations",
-    `Tout${EVERYTHING_LINE}`,
+    MAIN_CONVERSATION,
     "Nouveau sujet",
     "Gérer",
     "Réglages",
@@ -887,7 +889,7 @@ test("Everything is marked current on Chat and on no other page", async () => {
   const dialog = await onChat.findByRole("dialog");
   expect(
     within(dialog).getByRole("link", { current: "page" }).textContent,
-  ).toBe(`Tout${EVERYTHING_LINE}`);
+  ).toBe(MAIN_CONVERSATION);
 
   cleanup();
   const onInbox = draw(
@@ -898,7 +900,7 @@ test("Everything is marked current on Chat and on no other page", async () => {
   const elsewhere = await onInbox.findByRole("dialog");
   expect(
     within(elsewhere)
-      .getByRole("link", { name: /Tout/ })
+      .getByRole("link", { name: MAIN_CONVERSATION })
       .getAttribute("aria-current"),
   ).toBeNull();
 });

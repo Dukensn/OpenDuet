@@ -900,7 +900,7 @@ test("a reply typed on a failed task runs it again with the person's words, neve
   // The task page's reply bar, with no attachment button while a reply runs the task.
   expect(sheet.innerHTML).toContain("Reply to OpenDuet");
   expect(
-    within(sheet).queryByRole("button", { name: "Attach a file" }),
+    within(sheet).queryByRole("button", { name: "Ajouter" }),
   ).toBeNull();
   type(box, "Use the Oat Satin glaze.");
   await waitFor(() =>
@@ -1327,7 +1327,7 @@ test.each(["ready_for_review", "needs_input"] as const)(
     const { view } = app("/tasks/rosa");
     const sheet = await view.findByRole("dialog", { name: rosa().title });
     const attach = await within(sheet).findByRole("button", {
-      name: "Attach a file",
+      name: "Ajouter",
     });
     expect((attach as HTMLButtonElement).disabled).toBe(false);
     const input = sheet.querySelector('input[type="file"]');
@@ -1430,7 +1430,7 @@ test("a task failing while a file is being composed keeps that draft instead of 
   serving();
   const { view } = app("/tasks/rosa");
   const sheet = await view.findByRole("dialog", { name: rosa().title });
-  await within(sheet).findByRole("button", { name: "Attach a file" });
+  await within(sheet).findByRole("button", { name: "Ajouter" });
   fireEvent.change(sheet.querySelector('input[type="file"]')!, {
     target: {
       files: [

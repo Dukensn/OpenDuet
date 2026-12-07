@@ -1,4 +1,4 @@
-import { IconArchive, IconChevronRight, IconStack2 } from "@tabler/icons-react";
+import { IconArchive, IconChevronRight } from "@tabler/icons-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, type LinkOptions, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useId, useRef, useState } from "react";
@@ -56,8 +56,10 @@ export const MANAGE_STORAGE_KEY = "openbot.menu-manage";
 /** Whether Archived was left open, kept the same way. */
 export const ARCHIVED_STORAGE_KEY = "openduet.menu-archived";
 
-/** Everything's line under its name. */
-export const EVERYTHING_LINE = "Toutes tes discussions, tous sujets confondus";
+/** The heading over the conversations in the menu. */
+export const RECENT_LABEL = "Discussions récentes";
+/** The one conversation every creator has, with their agent. */
+export const MAIN_CONVERSATION = "Discussion principale";
 
 /**
  * Only the exact stored `open` starts a group open. A key never written, or storage this browser will
@@ -139,7 +141,6 @@ export function MenuSheet({
   const unarchive = useMutation(archiveDuetChannelMutationOptions(queryClient));
   const close = () => onOpenChange(false);
   const waiting = useWaitingTasks();
-  // In the order they were made, so a channel keeps its place however recently it was used.
   const channels = [...(list.data?.channels ?? [])].sort((a, b) =>
     a.createdAt.localeCompare(b.createdAt),
   );
@@ -148,9 +149,13 @@ export function MenuSheet({
    * other conversation is from before channels, and is listed under Archived as one of the
    * "Earlier conversations", titled by what it is about, never as a channel named after the Bot.
    */
-  const current = channels.filter(
-    (channel) => channel.dressed && channel.archivedAt === null,
-  );
+  const current = channels
+    .filter((channel) => channel.dressed && channel.archivedAt === null)
+    .sort((a, b) =>
+      (b.lastMessageAt ?? b.createdAt).localeCompare(
+        a.lastMessageAt ?? a.createdAt,
+      ),
+    );
   // Newest put away first.
   const away = channels
     .filter((channel) => channel.dressed && channel.archivedAt !== null)
@@ -221,21 +226,23 @@ export function MenuSheet({
             Créations
           </Link>
           <div className="my-2 border-duet-hair border-t" />
-          {/* Exact, as on the tab bar, so Everything is marked current on Chat alone. */}
+          {/*
+           * Amend3: « Discussions récentes », as in the Claude app. The main conversation first,
+           * then each topic, most recently used first.
+           */}
+          <p className="type-label px-3 pt-1 pb-1 font-medium text-duet-ink-2">
+            {RECENT_LABEL}
+          </p>
           <Link
             activeOptions={{ exact: true }}
             activeProps={{ className: "bg-duet-tile" }}
-            className={TALL_ROW}
+            className={cn(ROW, "min-h-11")}
             onClick={close}
             to="/"
           >
-            <span
-              aria-hidden
-              className="grid size-6 shrink-0 place-items-center text-duet-violet"
-            >
-              <IconStack2 size={24} stroke={1.9} />
+            <span className="min-w-0 flex-1 truncate font-normal text-[16px]">
+              {MAIN_CONVERSATION}
             </span>
-            <RowText line={EVERYTHING_LINE} name="Tout" wrap />
           </Link>
           {/*
            * Only the channels scroll (parity-spec 1.1), and Archived's rows once it is open. New
@@ -256,10 +263,7 @@ export function MenuSheet({
                  * Indented under Everything and joined to it by a hairline, which runs down from
                  * Everything's icon: these are the parts of the one thread, not threads beside it.
                  */
-                <ul
-                  aria-label="Sujets"
-                  className="ml-[21px] flex flex-col border-duet-ink-3/40 border-l pl-1.5"
-                >
+                <ul aria-label={RECENT_LABEL} className="flex flex-col">
                   {current.map((channel) => (
                     <li key={channel.id}>
                       <ChannelLink channel={channel} onOpen={close} />
@@ -444,28 +448,15 @@ export function MenuSheet({
   );
 }
 
-/** A name in the row's ink, and one line under it, cut short unless it is Everything's own. */
-function RowText({
-  name,
-  line,
-  wrap = false,
-}: {
-  name: string;
-  line: string | null;
-  wrap?: boolean;
-}) {
+/** A name in the row's ink, and one line under it, cut short. */
+function RowText({ name, line }: { name: string; line: string | null }) {
   return (
     <span className="min-w-0 flex-1">
       <span className="block truncate font-medium text-[18px] text-duet-ink leading-[22px]">
         {name}
       </span>
       {line ? (
-        <span
-          className={cn(
-            "block text-[13px] text-duet-ink-2 leading-[17px]",
-            wrap ? undefined : "truncate",
-          )}
-        >
+        <span className="block truncate text-[13px] text-duet-ink-2 leading-[17px]">
           {line}
         </span>
       ) : null}

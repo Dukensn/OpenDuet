@@ -61,6 +61,7 @@ import {
   toDraft,
 } from "./draft";
 import { screenPickedFiles } from "./picked-files";
+import { ComposerPlusMenu } from "./plus-menu";
 import { type RejectedFile, RejectedFiles } from "./rejected-files";
 import { PLACEHOLDER_COMMANDS } from "./sources";
 import { type AgentOption, buildTriggers } from "./triggers";
@@ -1633,20 +1634,16 @@ export function Composer({
                */}
               <div className="flex items-center gap-2.5">
                 {attachmentsEnabled ? (
-                  <Button
-                    aria-label="Attach a file"
+                  // The button stays, and stays labelled: a conversation that cannot take another
+                  // message has not lost the ability to attach, it has lost the message. Swapping it
+                  // for the "unavailable" placeholder would say the wrong thing about why.
+                  <ComposerPlusMenu
                     className="size-[44px] shrink-0 self-end rounded-full text-duet-ink-2"
-                    // The button stays, and stays labelled: a conversation that cannot take another
-                    // message has not lost the ability to attach, it has lost the message. Swapping it
-                    // for the "unavailable" placeholder would say the wrong thing about why.
                     disabled={disabled}
-                    onClick={() => fileInputRef.current?.click()}
-                    size="icon"
-                    type="button"
-                    variant="ghost"
+                    fileInputRef={fileInputRef}
                   >
                     <DuetIcon name="plus" size={22} />
-                  </Button>
+                  </ComposerPlusMenu>
                 ) : (
                   <Button
                     aria-label="More message options unavailable"
@@ -1748,16 +1745,13 @@ export function Composer({
 
           <div className="flex items-center justify-between">
             {attachmentsEnabled ? (
-              <Button
-                aria-label="Attach a file"
+              <ComposerPlusMenu
                 className="size-7 rounded-full p-0"
                 disabled={disabled}
-                onClick={() => fileInputRef.current?.click()}
-                type="button"
-                variant="ghost"
+                fileInputRef={fileInputRef}
               >
                 <IconPlus className="size-4" />
-              </Button>
+              </ComposerPlusMenu>
             ) : (
               <div />
             )}
