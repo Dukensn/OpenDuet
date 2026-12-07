@@ -91,9 +91,7 @@ test("?authorized= is said once and then dropped from the URL", async () => {
   const { view, router } = renderScreen("?authorized=no-attempt");
   await view.findByText(/Aucune autorisation en cours/);
   await waitFor(() => expect(searchOf(router)).toEqual({}));
-  expect(
-    view.queryByText(/Aucune autorisation en cours/),
-  ).not.toBeNull();
+  expect(view.queryByText(/Aucune autorisation en cours/)).not.toBeNull();
   expect(router.state.location.href).toBe(PATH);
 });
 
@@ -117,9 +115,7 @@ test("all three arriving together leave nothing behind", async () => {
   await view.findByText(/Couldn't connect that account/);
   await waitFor(() => expect(searchOf(router)).toEqual({}));
   expect(router.state.location.href).toBe(PATH);
-  expect(
-    view.queryByText(/Aucune autorisation en cours/),
-  ).not.toBeNull();
+  expect(view.queryByText(/Aucune autorisation en cours/)).not.toBeNull();
   expect(view.queryByText(/Couldn't link your GitHub account/)).not.toBeNull();
 });
 

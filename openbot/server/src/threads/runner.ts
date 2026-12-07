@@ -206,8 +206,7 @@ export class PostgresAgentRunner extends AgentRunner {
 
   stop(request: AgentRunnerStopRequest): Promise<boolean | undefined> {
     const entry = this.live.get(request.threadId);
-    if (!entry || !entry.running || entry.stopRequested)
-      return Promise.resolve(false);
+    if (!entry?.running || entry.stopRequested) return Promise.resolve(false);
     if (request.runId !== undefined && entry.runId !== request.runId)
       return Promise.resolve(false);
     entry.stopRequested = true;

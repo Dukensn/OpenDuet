@@ -1,10 +1,6 @@
 import { IconEdit } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  useCanGoBack,
-  useNavigate,
-  useRouter,
-} from "@tanstack/react-router";
+import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { type ComponentProps, useState } from "react";
 import { DuetIcon } from "@/components/duet/icons";
 import { approvalInboxOptions } from "@/lib/approvals";

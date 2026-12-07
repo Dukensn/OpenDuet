@@ -1088,7 +1088,9 @@ test("a consent app's Connect leaves for the vendor's own page", async () => {
   try {
     const view = renderAccountScreen(queryClient());
 
-    await userEvent.click(await view.findByRole("button", { name: "Connecter" }));
+    await userEvent.click(
+      await view.findByRole("button", { name: "Connecter" }),
+    );
 
     /*
      * The whole of what this press does, and the reason the case below is worth having: the row
@@ -1118,7 +1120,9 @@ test("a typed scheme this screen does not know is refused, not navigated to unde
   try {
     const view = renderAccountScreen(queryClient());
 
-    await userEvent.click(await view.findByRole("button", { name: "Connecter" }));
+    await userEvent.click(
+      await view.findByRole("button", { name: "Connecter" }),
+    );
 
     /*
      * THE DEFECT THIS IS ABOUT. The mutation was declared to answer a `string`, the unwrapped key
@@ -1678,7 +1682,9 @@ test("Re-check is offered where the key is bad and withheld where there is nothi
     }),
   );
 
-  expect(nothingToCheck.queryByRole("button", { name: "Revérifier" })).toBeNull();
+  expect(
+    nothingToCheck.queryByRole("button", { name: "Revérifier" }),
+  ).toBeNull();
   // Still a live account somebody can end: the missing button is about checking, not about acting.
   expect(
     nothingToCheck.getByRole("button", { name: "Déconnecter" }),
@@ -2472,7 +2478,9 @@ test("a typed key is gone from the mutation's own state once the request has set
   const refused = queryClient();
   const second = renderAccountScreen(refused);
 
-  await userEvent.click(await second.findByRole("button", { name: "Connecter" }));
+  await userEvent.click(
+    await second.findByRole("button", { name: "Connecter" }),
+  );
   const refusedDialog = await second.findByRole("dialog");
   const input = (await second.findByLabelText("API Key")) as HTMLInputElement;
   await userEvent.type(input, TYPED_SECRET);

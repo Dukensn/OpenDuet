@@ -899,9 +899,7 @@ test("a reply typed on a failed task runs it again with the person's words, neve
   const box = within(sheet).getByRole("textbox");
   // The task page's reply bar, with no attachment button while a reply runs the task.
   expect(sheet.innerHTML).toContain("Reply to OpenDuet");
-  expect(
-    within(sheet).queryByRole("button", { name: "Ajouter" }),
-  ).toBeNull();
+  expect(within(sheet).queryByRole("button", { name: "Ajouter" })).toBeNull();
   type(box, "Use the Oat Satin glaze.");
   await waitFor(() =>
     expect(posted).toEqual(["/api/openduet/tasks/rosa/again"]),
