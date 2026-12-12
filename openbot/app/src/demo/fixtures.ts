@@ -142,6 +142,7 @@ export const demoRoutes: DemoRoute[] = [
     path: "/api/capabilities",
     respond: () => ({
       authProviders: [],
+      passwordSignIn: false,
       ssoConfigured: false,
       ssoRequired: false,
     }),

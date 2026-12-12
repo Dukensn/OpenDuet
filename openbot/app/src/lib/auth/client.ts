@@ -84,3 +84,46 @@ export async function signInWithEmailDomain(
     );
   }
 }
+
+/**
+ * Sign in with an email and password this deployment keeps itself.
+ *
+ * Injectable for the same reason as `signInWith`: the Better Auth client is a proxy.
+ */
+export async function signInWithPassword(
+  input: { email: string; password: string },
+  start: (input: {
+    email: string;
+    password: string;
+  }) => Promise<SocialResult> = (credentials) =>
+    authClient.signIn.email(credentials) as Promise<SocialResult>,
+) {
+  const result = await start(input);
+  if (result.error) {
+    throw new Error(
+      result.error.message || "Wrong email or password. Try again.",
+    );
+  }
+}
+
+/**
+ * Create an email and password account, and sign in to it.
+ *
+ * The server signs the new account in straight away (`autoSignIn`), so there is no second step.
+ */
+export async function signUpWithPassword(
+  input: { name: string; email: string; password: string },
+  start: (input: {
+    name: string;
+    email: string;
+    password: string;
+  }) => Promise<SocialResult> = (details) =>
+    authClient.signUp.email(details) as Promise<SocialResult>,
+) {
+  const result = await start(input);
+  if (result.error) {
+    throw new Error(
+      result.error.message || "Couldn't create your account. Try again.",
+    );
+  }
+}

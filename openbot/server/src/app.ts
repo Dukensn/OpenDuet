@@ -544,6 +544,8 @@ export function createApp(
        * build machine cannot offer a provider that machine had never heard of.
        */
       authProviders: configuredAuthProviders(config.auth),
+      /** Whether the screen offers an email and password form, for sign-in and for sign-up. */
+      passwordSignIn: config.auth?.emailPassword === true,
       /*
        * Whether any enterprise identity provider has been registered.
        *

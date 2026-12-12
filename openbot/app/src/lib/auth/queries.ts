@@ -48,6 +48,8 @@ export type SignInOptions = {
   sso: boolean;
   /** An administrator requires SSO; social sign-in stays only as the administrators' break-glass. */
   ssoRequired: boolean;
+  /** Whether this deployment keeps its own email and password accounts. */
+  password: boolean;
 };
 
 async function signInOptions(): Promise<SignInOptions> {
@@ -60,12 +62,14 @@ async function signInOptions(): Promise<SignInOptions> {
     authProviders?: AuthProviderId[];
     ssoConfigured?: boolean;
     ssoRequired?: boolean;
+    passwordSignIn?: boolean;
   };
 
   return {
     providers: body.authProviders ?? [],
     sso: body.ssoConfigured === true,
     ssoRequired: body.ssoRequired === true,
+    password: body.passwordSignIn === true,
   };
 }
 

@@ -614,8 +614,30 @@ describe("deployment configuration", () => {
 
   test("refuses a session secret with no provider to use it", () => {
     expect(() => loadConfig({ ...withoutSignIn, ...SESSION })).toThrow(
-      "no identity provider",
+      "no way to sign in",
     );
+  });
+
+  test("admits email and password as the only way to sign in", () => {
+    const config = loadConfig({
+      ...withoutSignIn,
+      ...SESSION,
+      SIGNIN_EMAIL_PASSWORD: "true",
+      INITIAL_ADMIN_EMAILS: "admin@example.com",
+    });
+    expect(config.auth?.emailPassword).toBe(true);
+    expect(configuredAuthProviders(config.auth)).toEqual([]);
+  });
+
+  test("leaves email and password off unless it is asked for", () => {
+    // Anything but `true` is off, so the deployment still has no way to sign in and says so.
+    expect(() =>
+      loadConfig({
+        ...withoutSignIn,
+        ...SESSION,
+        SIGNIN_EMAIL_PASSWORD: "yes",
+      }),
+    ).toThrow("no way to sign in");
   });
 
   test("rejects incomplete Google authentication deployment settings", () => {
