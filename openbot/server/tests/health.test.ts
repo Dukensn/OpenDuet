@@ -35,12 +35,12 @@ describe("runtime capabilities", () => {
     expect(JSON.parse(body).transcription).toBe(true);
     expect(body).not.toContain("private");
   });
-  test("reports the Intelligence runtime without exposing configuration secrets", async () => {
+  test("reports the runtime without exposing configuration secrets", async () => {
     const response = await app.request("http://openbot.local/api/capabilities");
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
-      mode: "intelligence",
+      mode: "local",
       durableHistory: true,
       // Default-on. The browser reads this to decide whether to offer the tool that generates an
       // interface, so it has to be here and not only in the runtime.
@@ -53,6 +53,8 @@ describe("runtime capabilities", () => {
       voice: false,
       // Names only. The sign-in screen reads this to know which buttons to draw.
       authProviders: ["google"],
+      // Off unless SIGNIN_EMAIL_PASSWORD=true.
+      passwordSignIn: false,
       // A boolean, not a list: naming the registered providers would tell anybody who loads the
       // sign-in page which companies use this deployment.
       ssoConfigured: false,
@@ -79,6 +81,7 @@ describe("runtime capabilities", () => {
       "transcription",
       "voice",
       "authProviders",
+      "passwordSignIn",
       "ssoConfigured",
       "ssoRequired",
     ]);

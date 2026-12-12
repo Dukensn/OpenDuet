@@ -373,6 +373,12 @@ export type PluginConnectOptions = {
    * all — so the flow would complete correctly and end on a 404.
    */
   appUrl: string | undefined;
+  /**
+   * Amend3: called once a person's connection is recorded, before they are sent back. Lists the
+   * app's tools as them and grants them to the agents (see `plugins/preconfigured.ts`). Must not
+   * throw; the person is connected whatever it does.
+   */
+  afterConnect?: (serverId: string, userId: string) => Promise<void>;
 };
 
 /**

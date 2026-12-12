@@ -19,7 +19,7 @@ import { readFirstDay } from "./first-day";
  */
 export class ThreadBusyError extends Error {
   constructor() {
-    super("OpenDuet is still finishing something. I'll send this next.");
+    super("Amend3 is still finishing something. I'll send this next.");
     this.name = "ThreadBusyError";
   }
 }

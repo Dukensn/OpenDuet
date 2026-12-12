@@ -199,7 +199,7 @@ describe("the card, while it is slid", () => {
     await card.hold(THRESHOLD * 0.6);
     expect(opacityOf(card.mark("start"))).toBe(1);
     expect(card.mark("start").getAttribute("data-state")).toBe("ring");
-    expect(card.mark("start").textContent).toBe("Start");
+    expect(card.mark("start").textContent).toBe("Lancer");
     expect(opacityOf(card.mark("hide"))).toBe(0);
     // Inside the card's own layer, above the blur: it moves and tilts with the card but stays sharp.
     expect(card.mark("start").parentElement).toBe(card.layer);
@@ -219,7 +219,7 @@ describe("the card, while it is slid", () => {
     await card.hold(-THRESHOLD);
     expect(card.mark("hide").getAttribute("data-state")).toBe("filled");
     expect(opacityOf(card.mark("hide"))).toBe(1);
-    expect(card.mark("hide").textContent).toBe("Hide");
+    expect(card.mark("hide").textContent).toBe("Masquer");
     expect(opacityOf(card.mark("start"))).toBe(0);
     card.release(-THRESHOLD * 0.2);
   });

@@ -22,7 +22,7 @@ export type ModelCheckOutcome =
           | "model-unavailable"
           | "model-credential-rejected"
           | "model-check-unreadable";
-        provider: "openai" | "anthropic";
+        provider: Provider;
         model: string;
         status?: number;
         reason?: string;
@@ -30,13 +30,15 @@ export type ModelCheckOutcome =
       };
     };
 
-type Provider = "openai" | "anthropic";
+type Provider = "openai" | "anthropic" | "google";
 
 const ENDPOINTS: Record<Provider, (model: string) => string> = {
   openai: (model) =>
     `https://api.openai.com/v1/models/${encodeURIComponent(model)}`,
   anthropic: (model) =>
     `https://api.anthropic.com/v1/models/${encodeURIComponent(model)}`,
+  google: (model) =>
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}`,
 };
 
 /** What a provider's answer to "may this key use this model" means for the deployment. */
@@ -47,7 +49,11 @@ export function modelCheckOutcome(input: {
 }): ModelCheckOutcome {
   const { provider, model, status } = input;
   const keyName =
-    provider === "anthropic" ? "ANTHROPIC_API_KEY" : "OPENAI_API_KEY";
+    provider === "anthropic"
+      ? "ANTHROPIC_API_KEY"
+      : provider === "google"
+        ? "GOOGLE_API_KEY"
+        : "OPENAI_API_KEY";
   if (status >= 200 && status < 300) return { kind: "available" };
   if (status === 404) {
     return {
@@ -92,6 +98,7 @@ export function modelCheckOutcome(input: {
 const OFFICIAL_HOST: Record<Provider, string> = {
   openai: "api.openai.com",
   anthropic: "api.anthropic.com",
+  google: "generativelanguage.googleapis.com",
 };
 
 /**
@@ -147,10 +154,13 @@ export async function reportModelAvailability(options: {
   const request = options.fetch ?? fetch;
   const { provider, model } = options;
 
+  // Gemini is always reached at Google itself: the runtime reads no base URL for it here.
   const base =
     provider === "anthropic"
       ? environment.ANTHROPIC_BASE_URL
-      : environment.OPENAI_BASE_URL;
+      : provider === "google"
+        ? undefined
+        : environment.OPENAI_BASE_URL;
   if (isCustomModelBase(provider, base)) return { kind: "skipped" };
 
   let outcome: ModelCheckOutcome;
@@ -160,7 +170,9 @@ export async function reportModelAvailability(options: {
     const headers: Record<string, string> =
       provider === "anthropic"
         ? { "x-api-key": key, "anthropic-version": "2023-06-01" }
-        : { authorization: `Bearer ${key}` };
+        : provider === "google"
+          ? { "x-goog-api-key": key }
+          : { authorization: `Bearer ${key}` };
     const response = await request(ENDPOINTS[provider](model), {
       headers,
       signal: AbortSignal.timeout(options.timeoutMs ?? 5_000),

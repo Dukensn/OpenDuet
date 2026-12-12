@@ -1,0 +1,65 @@
+name: openjutsu image
+
+# Builds the Openjutsu worker (workers/openjutsu) and publishes it to GHCR, where RunPod Serverless
+# pulls it. Docker cannot run in the cloud sessions this project is built from, so this is the one
+# place the image is built. It runs by hand, or on main when the worker changes; never on pull
+# requests, so nothing outside main can publish an image.
+
+on:
+  workflow_dispatch:
+  push:
+    # TEMPORARY: the working branch is listed so the image can be built and tested before it
+    # reaches main, where workflow_dispatch becomes available. Remove it after the first test.
+    branches: [main, ccr-658895ca-4r8hj1]
+    paths:
+      - "workers/openjutsu/**"
+      # Not in the image.
+      - "!workers/openjutsu/test/**"
+      - "!workers/openjutsu/README.md"
+      - "!workers/openjutsu/download-models.sh"
+      - ".github/workflows/openjutsu-image.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openjutsu-image
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build and push
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      # The base image is about 10 GB unpacked and the runner starts with about 14 GB free.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force
+          df -h /
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image name
+        id: name
+        # GHCR refuses upper-case repository names.
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/amend3-openjutsu" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: workers/openjutsu
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          tags: |
+            ${{ steps.name.outputs.image }}:latest
+            ${{ steps.name.outputs.image }}:${{ github.sha }}

@@ -1,18 +1,13 @@
+import { IconEdit } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Link,
-  useCanGoBack,
-  useNavigate,
-  useRouter,
-} from "@tanstack/react-router";
+import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { type ComponentProps, useState } from "react";
 import { DuetIcon } from "@/components/duet/icons";
-import { MicOrb } from "@/components/duet/mic-orb";
-import { currentUserQueryOptions } from "@/lib/auth/queries";
-import { appConfig } from "@/lib/generated/application-config";
+import { approvalInboxOptions } from "@/lib/approvals";
+import { needsInputCount } from "@/lib/tasks/groups";
+import { taskListQueryOptions } from "@/lib/tasks/queries";
 import { cn } from "@/lib/utils";
 import {
-  useChatOrb,
   useChatStep,
   useChatWorking,
   useUnownedServerWork,
@@ -40,18 +35,23 @@ export function initialOf(user: { name?: string | null; email: string }) {
  * `floating` lays it over a screen that scrolls under it, behind a fade, as on Chat, Tasks and
  * Make. Otherwise it is a bar in the page's flow, for the screens the menu opens.
  */
+/**
+ * The header over Chat, the way Claude and ChatGPT draw theirs: the menu on the left, a new topic on
+ * the right, and nothing in between but the agent's current step. There is no tab bar any more;
+ * Tasks and Creations live in the menu, and a dot on the menu says when a task is waiting for you.
+ */
 export function ShellHeader({
   floating,
   menuOpen,
   onMenu,
+  onNewTopic,
 }: {
   floating: boolean;
   menuOpen: boolean;
   onMenu: () => void;
+  onNewTopic?: () => void;
 }) {
-  const { data: user } = useQuery(currentUserQueryOptions());
-  const side = SIDE;
-  const centre = floating ? 62 : 48;
+  const waiting = useWaitingTasks();
   return (
     <header
       className={cn(
@@ -63,56 +63,57 @@ export function ShellHeader({
     >
       <Disc
         aria-expanded={menuOpen}
-        aria-label="Menu"
-        className={floating ? "mt-2" : undefined}
+        aria-label={
+          waiting > 0
+            ? `Menu, ${waiting} tâche${waiting > 1 ? "s" : ""} en attente`
+            : "Menu"
+        }
+        className={cn("relative", floating && "mt-2")}
         onClick={onMenu}
-        size={side}
+        size={SIDE}
       >
         <DuetIcon name="menu" size={21} />
+        {waiting > 0 ? <WaitingDot count={waiting} /> : null}
       </Disc>
-      {/* The span between the discs, so the pill under the orb can never reach under either. */}
-      <div className="flex min-w-0 flex-1 flex-col items-center gap-1 px-2">
-        <Link
-          aria-label={`${appConfig.brand.productName} chat`}
-          className="pointer-events-auto grid shrink-0 place-items-center rounded-full transition-transform focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-duet-accent/40 active:scale-95"
-          style={{ width: centre, height: centre }}
-          to="/"
-        >
-          <ChatOrb size={centre - 2} />
-        </Link>
+      <div className="flex min-w-0 flex-1 flex-col items-center gap-1 px-2 pt-[22px]">
         {floating ? <ChatStep /> : null}
       </div>
-      <Link
-        aria-label="Your settings"
-        className={cn(DISC, "pointer-events-auto", floating && "mt-2")}
-        style={{ width: side, height: side }}
-        to="/settings"
-      >
-        <span className="type-nav font-semibold">
-          {user ? initialOf(user) : null}
-        </span>
-      </Link>
+      {onNewTopic ? (
+        <Disc
+          aria-label="Nouveau sujet"
+          className={floating ? "mt-2" : undefined}
+          onClick={onNewTopic}
+          size={SIDE}
+        >
+          <IconEdit aria-hidden size={21} stroke={1.9} />
+        </Disc>
+      ) : (
+        <span aria-hidden className="shrink-0" style={{ width: SIDE }} />
+      )}
     </header>
   );
 }
 
-/** Its own component, so a keystroke in Chat re-renders the orb and not the whole header. */
-function ChatOrb({ size }: { size: number }) {
-  const { state, keystrokes } = useChatOrb();
-  return <MicOrb keystrokes={keystrokes} size={size} state={state} />;
+/** Tasks waiting for the creator: an answer they owe, or an approval. The menu's dot and the Tasks row read it. */
+export function useWaitingTasks(): number {
+  const inbox = useQuery(approvalInboxOptions());
+  const tasks = useQuery(taskListQueryOptions());
+  return needsInputCount(tasks.data, inbox.data);
 }
 
-/**
- * What the Bot is doing right now, in a pill under the orb: the step its line in the transcript is
- * running, or that it is thinking. Only on the floating header, which is Chat's, and its own
- * component for the orb's reason: it reads the step alone, so a keystroke does not reach it.
- *
- * Always mounted, so it can fade out as well as in, and so the live region is already there when
- * the first step arrives: a region added with its text in it is not announced. It holds the last
- * step while it fades, and hides that from screen readers, which hear each new step once. It
- * slides only for somebody who has not asked for less motion; for them it fades, and its words
- * stop shimmering, as a running tool line's do.
- */
+/** The count on the menu disc, black on white like Claude's own badges. */
+export function WaitingDot({ count }: { count: number }) {
+  return (
+    <span
+      aria-hidden
+      className="type-caption absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-duet-accent px-1 font-semibold text-duet-on-accent tabular-nums shadow-[0_0_0_2px_var(--duet-surface)]"
+      data-menu-badge=""
+    >
+      {count}
+    </span>
+  );
+}
+
 function ChatStep() {
   const step = useChatStep();
   const [held, setHeld] = useState(step);
@@ -145,7 +146,7 @@ export function PageHeader() {
   const back = useBack();
   return (
     <header className="duet-face pointer-events-none absolute inset-x-0 top-0 z-20 flex h-[88px] items-start gap-2 bg-[linear-gradient(var(--duet-surface)_58%,transparent)] px-4 pt-3">
-      <Disc aria-label="Back" onClick={back} size={SIDE}>
+      <Disc aria-label="Retour" onClick={back} size={SIDE}>
         <DuetIcon name="chevronLeft" size={22} />
       </Disc>
       <div className="flex min-w-0 flex-1 justify-center">
@@ -224,7 +225,7 @@ function TitlePill({
 /** The "…" disc on a page's right, for what belongs to the page but not on it. */
 export function MoreDisc(props: ComponentProps<"button">) {
   return (
-    <Disc aria-label="More" size={SIDE} {...props}>
+    <Disc aria-label="Plus" size={SIDE} {...props}>
       <DuetIcon name="more" size={22} stroke={2.4} />
     </Disc>
   );

@@ -92,7 +92,7 @@ export function landedActionFrom(action: string | undefined): string | null {
 
 /** What the landing says about the action somebody has just come back from authorizing. */
 export function landedActionNotice(action: string): string {
-  return `You just authorized ${action}.`;
+  return `Tu viens d'autoriser ${action}.`;
 }
 
 /**
@@ -203,7 +203,7 @@ function AppConnectionPage() {
        */
       if (authorizationUrl === null) {
         setNotice(
-          "Couldn't start connecting, so nothing was connected. Try again, or ask an admin if it keeps happening.",
+          "Impossible de lancer la connexion. Réessaie dans un instant.",
         );
         return;
       }
@@ -313,11 +313,11 @@ function AppConnectionPage() {
    * whole of its state defaulted to "you have never connected this".
    */
   if (plugins.isPending || connections.isPending) {
-    return <PageShell title="Account">{null}</PageShell>;
+    return <PageShell title="Compte">{null}</PageShell>;
   }
 
   const back = {
-    label: "Connections",
+    label: "Connexions",
     linkProps: { to: "/connections" as const },
   };
 
@@ -341,8 +341,7 @@ function AppConnectionPage() {
     return (
       <PageShell backButton={back} title={server?.title ?? key}>
         <p className="mt-12 text-destructive text-sm" role="alert">
-          Couldn't load this connection. Reload the page, or ask an admin if it
-          keeps happening.
+          Impossible de charger cette connexion. Recharge la page.
         </p>
       </PageShell>
     );
@@ -357,8 +356,7 @@ function AppConnectionPage() {
     return (
       <PageShell backButton={back} title={key}>
         <p className="mt-12 text-destructive text-sm" role="alert">
-          Couldn't load this app. Reload the page, or ask an admin if it keeps
-          happening.
+          Impossible de charger cette app. Recharge la page.
         </p>
       </PageShell>
     );
@@ -418,7 +416,7 @@ function AppConnectionPage() {
               <ItemContent>
                 <ItemTitle>Team account</ItemTitle>
                 <ItemDescription>
-                  Shared by your organisation. Bots act as the team account.
+                  Partagée par ton équipe. L'agent utilise le compte commun.
                 </ItemDescription>
               </ItemContent>
             </Item>
@@ -450,17 +448,17 @@ function AppConnectionPage() {
   if (brokered && server) {
     /* Bound once because the row below is told it twice — once inside the whole disconnected
        sentence and once on its own — and two copies of it would drift. */
-    const reassurance = "No Bot can use this as you.";
+    const reassurance = "Aucun agent ne peut l'utiliser à ta place.";
     /* Where the next step is. A broker that approves one action at a time has no whole-app Connect,
        so the sentence points at the action list underneath instead of a button that is not there. */
     const trip = perActionGrants
-      ? "Authorize the actions you want below."
-      : `Connecting takes you to ${server.title} to approve access.`;
+      ? "Autorise ci-dessous les actions que tu veux."
+      : `Tu vas passer sur ${server.title} pour donner l'accès.`;
 
     return (
       <PageShell
         backButton={back}
-        description="Bots use this as you, and see only what you can see."
+        description="Ton agent l'utilise pour toi et ne voit que ce que tu vois."
         title={server.title}
       >
         {notice ? (
@@ -487,7 +485,7 @@ function AppConnectionPage() {
               /* Said beside the button rather than after it: disconnecting ends the account at
                  Composio, so what it undoes is not the row here but the grant on your own mailbox,
                  and connecting again is a fresh consent. */
-              connectedDescription={`Bots you allow use your ${server.title} as you. Disconnecting removes their access everywhere.`}
+              connectedDescription={`Ton agent utilise ton compte ${server.title} pour toi. Déconnecter lui retire l'accès partout.`}
               disconnectedDescription={`${reassurance} ${trip}`}
               /* What is true either way. The trip to Composio is not — an app whose key somebody
                  types never leaves this page — but which Bots can read this person's mail is the
@@ -522,12 +520,12 @@ function AppConnectionPage() {
     return (
       <PageShell
         backButton={back}
-        description="You don't connect this app yourself."
+        description="Tu n'as rien à connecter pour cette app."
         title={entry?.title ?? key}
       >
         <PageEmpty>
           {entry
-            ? "Bots use one shared account for this app, the same for everybody."
+            ? "L'agent utilise un compte commun pour cette app."
             : `${PRODUCT} has no app by that name.`}
         </PageEmpty>
       </PageShell>
@@ -558,13 +556,13 @@ function AppConnectionPage() {
             <ItemContent>
               {/* Not "Connect your account": the row is also the connected state, and a title has to
                   read for both. */}
-              <ItemTitle>Your account</ItemTitle>
+              <ItemTitle>Ton compte</ItemTitle>
               <ItemDescription>
                 {!enabled
-                  ? "Not available yet. An admin has to turn this on first."
+                  ? "Pas encore disponible."
                   : connection
-                    ? "Bots you allow use this as you, and see only what you can see."
-                    : `No Bot can use this as you. Connecting takes you to ${entry.vendor} to approve access.`}
+                    ? "Ton agent l'utilise pour toi et ne voit que ce que tu vois."
+                    : `Pas encore connecté. Tu vas passer sur ${entry.vendor} pour donner l'accès.`}
               </ItemDescription>
             </ItemContent>
             <ItemActions>
@@ -588,7 +586,7 @@ function AppConnectionPage() {
                           aria-hidden="true"
                           className="size-1.5 rounded-full bg-emerald-500"
                         />
-                        Connected
+                        Connecté
                         <IconChevronDown />
                       </Button>
                     }
@@ -618,15 +616,15 @@ function AppConnectionPage() {
                           onSuccess: (answer) =>
                             setDone(
                               answer.vendorRevoked || !answer.disconnected
-                                ? `Disconnected. ${PRODUCT} can't use your ${entry.vendor} account any more.`
-                                : `Disconnected here. ${entry.vendor} didn't confirm it, so also remove ${PRODUCT} in your ${entry.vendor} account's third-party access settings.`,
+                                ? `Déconnecté. ${PRODUCT} n'a plus accès à ton compte ${entry.vendor}.`
+                                : `Déconnecté ici. ${entry.vendor} ne l'a pas confirmé : retire aussi ${PRODUCT} dans les accès tiers de ton compte ${entry.vendor}.`,
                             ),
                           onError: (thrown: Error) => setNotice(thrown.message),
                         });
                       }}
                       variant="destructive"
                     >
-                      {disconnect.isPending ? "Disconnecting…" : "Disconnect"}
+                      {disconnect.isPending ? "Déconnexion…" : "Déconnecter"}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -645,7 +643,7 @@ function AppConnectionPage() {
                   type="button"
                   variant="outline"
                 >
-                  Connect
+                  Connecter
                   <IconArrowUpRight />
                 </Button>
               )}
@@ -656,22 +654,22 @@ function AppConnectionPage() {
 
       {connection ? (
         <PageSection
-          description={`What you allowed, as ${entry.vendor} recorded it. This can be less than ${PRODUCT} asked for.`}
-          title="Access"
+          description={`Ce que tu as autorisé, tel que ${entry.vendor} l'a enregistré.`}
+          title="Accès"
         >
           <PageRows>
             <Item size="sm">
               <ItemContent>
-                <ItemTitle>Allowed</ItemTitle>
+                <ItemTitle>Autorisé</ItemTitle>
                 <ItemDescription className="line-clamp-none">
-                  {connection.scope || `${entry.vendor} didn't say.`}
+                  {connection.scope || `${entry.vendor} ne l'a pas précisé.`}
                 </ItemDescription>
               </ItemContent>
             </Item>
             <Separator />
             <Item size="sm">
               <ItemContent>
-                <ItemTitle>Connected</ItemTitle>
+                <ItemTitle>Connecté le</ItemTitle>
               </ItemContent>
               <ItemActions>
                 <span className="text-muted-foreground text-xs">

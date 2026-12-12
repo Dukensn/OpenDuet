@@ -141,16 +141,16 @@ function needOf(
     if (waiting?.question) return waiting.question.question;
     if (waiting?.request)
       return `Allow it to ${lowerFirst(describeApproval(waiting.request).title)}, or refuse`;
-    return said ?? "Open it to answer";
+    return said ?? "Ouvre-la pour répondre";
   }
-  if (status === "working") return said ?? "Just started";
-  return said ?? task.why ?? "Read what it did";
+  if (status === "working") return said ?? "Vient de commencer";
+  return said ?? task.why ?? "Lis ce qu'il a fait";
 }
 
 /** The line under a task: who asked for it, or where it came from. */
 export function taskTag(task: Pick<TaskRecord, "origin" | "sourceApp">) {
-  if (task.origin === "asked") return "You asked";
-  return task.sourceApp ?? "Suggested";
+  if (task.origin === "asked") return "Demandé par toi";
+  return task.sourceApp ?? "Suggéré";
 }
 
 const time = (iso: string | null | undefined) => {

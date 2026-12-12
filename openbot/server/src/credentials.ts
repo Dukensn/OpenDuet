@@ -130,7 +130,7 @@ export type CredentialStatusReader = {
 
 export type ModelCredentialSecretReader = {
   readModelSecret: (input: {
-    provider: "openai" | "anthropic";
+    provider: "openai" | "anthropic" | "google";
     keyId: string;
   }) => Promise<{ encryptedValue: string } | null>;
 };
@@ -259,7 +259,7 @@ export async function decryptCredentialForUse(
 export async function resolveModelApiKey(input: {
   encryptionKey: string;
   reader: ModelCredentialSecretReader;
-  provider: "openai" | "anthropic";
+  provider: "openai" | "anthropic" | "google";
   keyId: string;
   environment: Record<string, string | undefined>;
 }) {
@@ -271,10 +271,17 @@ export async function resolveModelApiKey(input: {
     return decryptSecret(input.encryptionKey, stored.encryptedValue);
   }
 
+  // Gemini's key is read under either name: the runtime asks for GOOGLE_API_KEY, while Google AI
+  // Studio's own docs call it GEMINI_API_KEY.
   const environmentKey =
-    input.environment[
-      input.provider === "anthropic" ? "ANTHROPIC_API_KEY" : "OPENAI_API_KEY"
-    ]?.trim();
+    input.provider === "google"
+      ? input.environment.GOOGLE_API_KEY?.trim() ||
+        input.environment.GEMINI_API_KEY?.trim()
+      : input.environment[
+          input.provider === "anthropic"
+            ? "ANTHROPIC_API_KEY"
+            : "OPENAI_API_KEY"
+        ]?.trim();
   return environmentKey || null;
 }
 

@@ -1,0 +1,13 @@
+# Les modèles vivent sur le volume réseau, monté sur /runpod-volume par RunPod Serverless.
+runpod_worker_comfy:
+  base_path: /runpod-volume
+  checkpoints: models/checkpoints/
+  diffusion_models: |
+    models/diffusion_models/
+    models/unet/
+  text_encoders: |
+    models/text_encoders/
+    models/clip/
+  clip: models/clip/
+  vae: models/vae/
+  loras: models/loras/

@@ -10,8 +10,8 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import {
   cleanup,
   fireEvent,
-  render,
   type RenderResult,
+  render,
   waitFor,
 } from "@testing-library/react";
 import { Composer } from "@/components/channels/composer/composer";
@@ -121,12 +121,12 @@ async function uploaded(
   });
 }
 
-test("a composer with a channel offers a file picker behind the plus button", () => {
-  const { getByLabelText } = render(
+test("a composer with a channel offers a file picker behind the plus button", async () => {
+  const { getByLabelText, findByRole } = render(
     <Composer channelId="channel-1" compact onSubmit={() => {}} />,
   );
 
-  const attach = getByLabelText("Attach a file") as HTMLButtonElement;
+  const attach = getByLabelText("Ajouter") as HTMLButtonElement;
   expect(attach.disabled).toBe(false);
 
   // The button is only worth anything if it has an input to open. Clicking it must reach a real
@@ -138,8 +138,11 @@ test("a composer with a channel offers a file picker behind the plus button", ()
   input.addEventListener("click", () => {
     opened = true;
   });
+  // The « + » opens a menu; « Fichiers » is what reaches the input, « Photos » the same input for images.
   fireEvent.click(attach);
+  fireEvent.click(await findByRole("menuitem", { name: /Fichiers/ }));
   expect(opened).toBe(true);
+  expect(input.accept).not.toBe("image/*");
 });
 
 /**
@@ -165,7 +168,7 @@ test("a composer with no channel keeps the button that says so, and takes no fil
     "More message options unavailable",
   ) as HTMLButtonElement;
   expect(placeholder.disabled).toBe(true);
-  expect(queryByLabelText("Attach a file")).toBeNull();
+  expect(queryByLabelText("Ajouter")).toBeNull();
   expect(container.querySelector('input[type="file"]')).toBeNull();
 
   /*
@@ -279,9 +282,7 @@ test("a disabled composer takes no dropped file, and offers no way to pick one",
 
   // Visibly shut rather than merely ignored: a button that opens a picker whose file will be
   // dropped on the floor is worse than one that says it cannot.
-  expect((getByLabelText("Attach a file") as HTMLButtonElement).disabled).toBe(
-    true,
-  );
+  expect((getByLabelText("Ajouter") as HTMLButtonElement).disabled).toBe(true);
   expect(
     (container.querySelector('input[type="file"]') as HTMLInputElement)
       .disabled,

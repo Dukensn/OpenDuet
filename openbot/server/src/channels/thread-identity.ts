@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import type { ThreadReader } from "./thread-routes";
 
 /**
  * Which deployment a conversation belongs to, carried by the thread's own id.
@@ -38,6 +39,8 @@ export type ThreadIdentity = {
    * differently: one is certainly yours, the other is only possibly.
    */
   owns: (threadId: string) => boolean;
+  /** Whether a thread exists for a person, read from wherever threads are kept. */
+  reader?: ThreadReader;
 };
 
 function fingerprintOf(deploymentId: string): Buffer {

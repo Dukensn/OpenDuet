@@ -17,9 +17,9 @@ const TABS: {
   icon: DuetIconName;
   label: string;
 }[] = [
-  { id: "chat", to: "/", icon: "chat", label: "Chat" },
-  { id: "tasks", to: "/tasks", icon: "tasks", label: "Tasks" },
-  { id: "make", to: "/make", icon: "sparkle", label: "Make" },
+  { id: "chat", to: "/", icon: "chat", label: "Discussion" },
+  { id: "tasks", to: "/tasks", icon: "tasks", label: "Tâches" },
+  { id: "make", to: "/make", icon: "sparkle", label: "Créations" },
 ];
 
 /**
@@ -59,7 +59,7 @@ export function TabBar({ current }: { current: ShellTab }) {
   const reduced = useReducedMotionPreference();
   return (
     <nav
-      aria-label="Main"
+      aria-label="Principal"
       className="duet-face duet-glass absolute inset-x-0 bottom-[22px] z-20 mx-auto flex h-16 w-[344px] max-w-[calc(100%-32px)] gap-0.5 rounded-[32px] p-[5px] shadow-duet-glass"
     >
       {TABS.map((tab) => {
@@ -75,7 +75,7 @@ export function TabBar({ current }: { current: ShellTab }) {
              */
             activeOptions={{ exact: tab.id === "chat" }}
             aria-current={on ? "page" : undefined}
-            aria-label={badge ? `${tab.label}, ${badge} waiting` : tab.label}
+            aria-label={badge ? `${tab.label}, ${badge} en attente` : tab.label}
             className={cn(
               "relative isolate flex flex-1 flex-col items-center justify-center gap-px rounded-[27px] transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-duet-accent/40",
               on ? "text-duet-ink" : "text-duet-ink-2 hover:text-duet-ink",

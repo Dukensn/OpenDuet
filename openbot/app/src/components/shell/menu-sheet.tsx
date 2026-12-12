@@ -1,4 +1,4 @@
-import { IconArchive, IconChevronRight, IconStack2 } from "@tabler/icons-react";
+import { IconArchive, IconChevronRight } from "@tabler/icons-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, type LinkOptions, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useId, useRef, useState } from "react";
@@ -26,6 +26,7 @@ import { useDuetChannels } from "@/lib/duet-channels/use-channel";
 import { appConfig } from "@/lib/generated/application-config";
 import { cn } from "@/lib/utils";
 import { queryClient } from "@/query-client";
+import { useWaitingTasks } from "./header";
 
 type Page = {
   label: string;
@@ -39,11 +40,15 @@ type Page = {
  * and comes back rarely, so these wait under Manage, closed until somebody opens it.
  */
 const MANAGE_PAGES: Page[] = [
-  { label: "Bots", to: "/bots", icon: "bolt", badge: <BotsNavBadge /> },
-  { label: "Connections", to: "/connections", icon: "plug" },
-  { label: "Capabilities", to: "/capabilities", icon: "box" },
-  { label: "Routines", to: "/routines", icon: "repeat" },
-  { label: "Approval rules", to: "/settings/approvals", icon: "shieldCheck" },
+  { label: "Agents", to: "/bots", icon: "bolt", badge: <BotsNavBadge /> },
+  { label: "Connexions", to: "/connections", icon: "plug" },
+  { label: "Compétences", to: "/capabilities", icon: "box" },
+  { label: "Automatisations", to: "/routines", icon: "repeat" },
+  {
+    label: "Règles de validation",
+    to: "/settings/approvals",
+    icon: "shieldCheck",
+  },
 ];
 
 /** Whether Manage was left open, kept in this browser between visits. */
@@ -51,8 +56,10 @@ export const MANAGE_STORAGE_KEY = "openbot.menu-manage";
 /** Whether Archived was left open, kept the same way. */
 export const ARCHIVED_STORAGE_KEY = "openduet.menu-archived";
 
-/** Everything's line under its name. */
-export const EVERYTHING_LINE = "All chat context across every channel";
+/** The heading over the conversations in the menu. */
+export const RECENT_LABEL = "Discussions récentes";
+/** The one conversation every creator has, with their agent. */
+export const MAIN_CONVERSATION = "Discussion principale";
 
 /**
  * Only the exact stored `open` starts a group open. A key never written, or storage this browser will
@@ -133,7 +140,7 @@ export function MenuSheet({
   const { bot, list } = useDuetChannels();
   const unarchive = useMutation(archiveDuetChannelMutationOptions(queryClient));
   const close = () => onOpenChange(false);
-  // In the order they were made, so a channel keeps its place however recently it was used.
+  const waiting = useWaitingTasks();
   const channels = [...(list.data?.channels ?? [])].sort((a, b) =>
     a.createdAt.localeCompare(b.createdAt),
   );
@@ -142,9 +149,13 @@ export function MenuSheet({
    * other conversation is from before channels, and is listed under Archived as one of the
    * "Earlier conversations", titled by what it is about, never as a channel named after the Bot.
    */
-  const current = channels.filter(
-    (channel) => channel.dressed && channel.archivedAt === null,
-  );
+  const current = channels
+    .filter((channel) => channel.dressed && channel.archivedAt === null)
+    .sort((a, b) =>
+      (b.lastMessageAt ?? b.createdAt).localeCompare(
+        a.lastMessageAt ?? a.createdAt,
+      ),
+    );
   // Newest put away first.
   const away = channels
     .filter((channel) => channel.dressed && channel.archivedAt !== null)
@@ -181,21 +192,57 @@ export function MenuSheet({
           aria-label="Menu"
           className="flex min-h-0 flex-1 flex-col px-3 pb-4"
         >
-          {/* Exact, as on the tab bar, so Everything is marked current on Chat alone. */}
+          {/*
+           * Where the tab bar used to be. Tasks first, with the count the menu disc also wears, so
+           * "ton sujet du jour est prêt" is one tap away.
+           */}
+          <Link
+            activeProps={{ className: "bg-duet-tile" }}
+            aria-label={
+              waiting > 0 ? `Tâches, ${waiting} en attente` : "Tâches"
+            }
+            className={ROW}
+            onClick={close}
+            to="/tasks"
+          >
+            <RowIcon name="tasks" />
+            Tâches
+            {waiting > 0 ? (
+              <span
+                aria-hidden
+                className="type-caption ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-duet-accent px-1.5 font-semibold text-duet-on-accent tabular-nums"
+              >
+                {waiting}
+              </span>
+            ) : null}
+          </Link>
+          <Link
+            activeProps={{ className: "bg-duet-tile" }}
+            className={ROW}
+            onClick={close}
+            to="/make"
+          >
+            <RowIcon name="sparkle" />
+            Créations
+          </Link>
+          <div className="my-2 border-duet-hair border-t" />
+          {/*
+           * Amend3: « Discussions récentes », as in the Claude app. The main conversation first,
+           * then each topic, most recently used first.
+           */}
+          <p className="type-label px-3 pt-1 pb-1 font-medium text-duet-ink-2">
+            {RECENT_LABEL}
+          </p>
           <Link
             activeOptions={{ exact: true }}
             activeProps={{ className: "bg-duet-tile" }}
-            className={TALL_ROW}
+            className={cn(ROW, "min-h-11")}
             onClick={close}
             to="/"
           >
-            <span
-              aria-hidden
-              className="grid size-6 shrink-0 place-items-center text-duet-violet"
-            >
-              <IconStack2 size={24} stroke={1.9} />
+            <span className="min-w-0 flex-1 truncate font-normal text-[16px]">
+              {MAIN_CONVERSATION}
             </span>
-            <RowText line={EVERYTHING_LINE} name="Everything" wrap />
           </Link>
           {/*
            * Only the channels scroll (parity-spec 1.1), and Archived's rows once it is open. New
@@ -209,17 +256,14 @@ export function MenuSheet({
             >
               {bot === undefined || list.isPending ? null : list.error ? (
                 <p className="type-sub px-3 py-2 text-duet-red" role="alert">
-                  Couldn't load your channels. Reload the page.
+                  Impossible de charger tes sujets. Recharge la page.
                 </p>
               ) : current.length > 0 ? (
                 /*
                  * Indented under Everything and joined to it by a hairline, which runs down from
                  * Everything's icon: these are the parts of the one thread, not threads beside it.
                  */
-                <ul
-                  aria-label="Channels"
-                  className="ml-[21px] flex flex-col border-duet-ink-3/40 border-l pl-1.5"
-                >
+                <ul aria-label={RECENT_LABEL} className="flex flex-col">
                   {current.map((channel) => (
                     <li key={channel.id}>
                       <ChannelLink channel={channel} onOpen={close} />
@@ -235,7 +279,7 @@ export function MenuSheet({
                 type="button"
               >
                 <RowIcon name="plus" />
-                New channel
+                Nouveau sujet
               </button>
             ) : null}
             {away.length > 0 || earlier.length > 0 ? (
@@ -249,7 +293,7 @@ export function MenuSheet({
                     type="button"
                   >
                     <IconArchive />
-                    Archived
+                    Archivés
                     <IconChevronRight
                       aria-hidden
                       className={cn(
@@ -264,7 +308,7 @@ export function MenuSheet({
                   hidden={!archived.open}
                   id={archived.id}
                 >
-                  <ul aria-label="Archived channels" className="flex flex-col">
+                  <ul aria-label="Sujets archivés" className="flex flex-col">
                     {away.map((channel) => (
                       <li className="flex items-center gap-1" key={channel.id}>
                         <ChannelLink
@@ -273,7 +317,7 @@ export function MenuSheet({
                           onOpen={close}
                         />
                         <button
-                          aria-label={`Unarchive ${channel.name}`}
+                          aria-label={`Désarchiver ${channel.name}`}
                           className="type-label shrink-0 rounded-full px-3 py-1.5 font-semibold text-duet-ink-2 outline-none transition-colors hover:bg-duet-tile focus-visible:ring-3 focus-visible:ring-duet-violet/40 disabled:opacity-50"
                           disabled={
                             unarchive.isPending &&
@@ -287,7 +331,7 @@ export function MenuSheet({
                           }
                           type="button"
                         >
-                          Unarchive
+                          Désarchiver
                         </button>
                       </li>
                     ))}
@@ -299,10 +343,10 @@ export function MenuSheet({
                         aria-hidden
                         className="type-label mt-2 px-3 pb-1 font-medium text-duet-ink-2"
                       >
-                        Earlier conversations
+                        Anciennes discussions
                       </p>
                       <ul
-                        aria-label="Earlier conversations"
+                        aria-label="Anciennes discussions"
                         className="flex flex-col"
                       >
                         {earlier.map((conversation) => (
@@ -342,7 +386,7 @@ export function MenuSheet({
                   name="chevronRight"
                   size={22}
                 />
-                Manage
+                Gérer
                 {/* Closed, the group would hide the Bots badge, so the badge rides on Manage instead. */}
                 {manage.open ? null : <BotsNavBadge />}
               </button>
@@ -369,7 +413,7 @@ export function MenuSheet({
                   to="/admin"
                 >
                   <RowIcon name="shieldLock" />
-                  Admin
+                  Administration
                 </Link>
               ) : null}
             </div>
@@ -380,7 +424,7 @@ export function MenuSheet({
               to="/settings"
             >
               <RowIcon name="settings" />
-              Settings
+              Réglages
             </Link>
             {capabilities?.localEvaluation === false ? (
               <button
@@ -394,7 +438,7 @@ export function MenuSheet({
                 type="button"
               >
                 <RowIcon name="logout" />
-                Sign out
+                Se déconnecter
               </button>
             ) : null}
           </div>
@@ -404,28 +448,15 @@ export function MenuSheet({
   );
 }
 
-/** A name in the row's ink, and one line under it, cut short unless it is Everything's own. */
-function RowText({
-  name,
-  line,
-  wrap = false,
-}: {
-  name: string;
-  line: string | null;
-  wrap?: boolean;
-}) {
+/** A name in the row's ink, and one line under it, cut short. */
+function RowText({ name, line }: { name: string; line: string | null }) {
   return (
     <span className="min-w-0 flex-1">
       <span className="block truncate font-medium text-[18px] text-duet-ink leading-[22px]">
         {name}
       </span>
       {line ? (
-        <span
-          className={cn(
-            "block text-[13px] text-duet-ink-2 leading-[17px]",
-            wrap ? undefined : "truncate",
-          )}
-        >
+        <span className="block truncate text-[13px] text-duet-ink-2 leading-[17px]">
           {line}
         </span>
       ) : null}

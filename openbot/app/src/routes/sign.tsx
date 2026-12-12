@@ -11,6 +11,8 @@ import {
   providerName,
   signInWith,
   signInWithEmailDomain,
+  signInWithPassword,
+  signUpWithPassword,
 } from "@/lib/auth/client";
 import { resumeUrlFor, verifierPathFor } from "@/lib/auth/resume";
 import { appConfig } from "@/lib/generated/application-config";
@@ -77,11 +79,52 @@ function SignScreen() {
   const { flow_id: flowId } = Route.useSearch();
   // Which provider is being opened, rather than whether one is: with three buttons, a single
   // boolean would put "Opening…" on all of them.
-  const [opening, setOpening] = useState<AuthProviderId | "sso" | null>(null);
+  const [opening, setOpening] = useState<
+    AuthProviderId | "sso" | "password" | null
+  >(null);
   const [error, setError] = useState<string | null>(null);
   const { data: options } = useQuery(authProvidersQueryOptions());
   const providers = options?.providers ?? [];
   const [email, setEmail] = useState("");
+  const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in");
+  const [name, setName] = useState("");
+  const [passwordEmail, setPasswordEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const passwordOffered = options?.password === true && !options?.ssoRequired;
+
+  /**
+   * Sign in, or create an account, with an email and password.
+   *
+   * A document navigation afterwards rather than a router one, for the reason `beforeLoad` gives:
+   * the place to resume may be the verifier, which is served by the server and not by this build.
+   * It also starts the app again with the new session, so nothing cached from before sign-in is
+   * left over.
+   */
+  async function handlePassword(submission: React.FormEvent) {
+    submission.preventDefault();
+    setError(null);
+    setOpening("password");
+
+    try {
+      if (mode === "sign-up") {
+        await signUpWithPassword({
+          name: name.trim(),
+          email: passwordEmail.trim(),
+          password,
+        });
+      } else {
+        await signInWithPassword({ email: passwordEmail.trim(), password });
+      }
+      window.location.assign(resumeUrlFor(window.location.origin, flowId));
+    } catch (caughtError) {
+      setError(
+        caughtError instanceof Error
+          ? caughtError.message
+          : "Couldn't sign in. Try again.",
+      );
+      setOpening(null);
+    }
+  }
 
   /**
    * Sign in through whichever identity provider covers this address.
@@ -196,7 +239,9 @@ function SignScreen() {
           transition={{ duration: ENTRANCE_SECONDS, ease: EASE_OUT }}
           variants={{ hidden, shown }}
         >
-          Sign in to {appConfig.brand.productName}
+          {mode === "sign-up" && passwordOffered
+            ? `Create your ${appConfig.brand.productName} account`
+            : `Sign in to ${appConfig.brand.productName}`}
         </motion.h1>
         <motion.div
           className="mt-8 w-full"
@@ -209,9 +254,89 @@ function SignScreen() {
               account.
             </p>
           ) : null}
+          {/*
+           * Email and password first when the deployment offers it: it is the one way in that needs
+           * no account anywhere else, which is who this form is for.
+           */}
+          {passwordOffered ? (
+            <form className="flex flex-col gap-2" onSubmit={handlePassword}>
+              {mode === "sign-up" ? (
+                <Input
+                  aria-label="Name"
+                  autoComplete="name"
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="Your name"
+                  required
+                  value={name}
+                />
+              ) : null}
+              <Input
+                aria-label="Email"
+                autoComplete="email"
+                onChange={(event) => setPasswordEmail(event.target.value)}
+                placeholder="you@example.com"
+                required
+                type="email"
+                value={passwordEmail}
+              />
+              <Input
+                aria-label="Password"
+                autoComplete={
+                  mode === "sign-up" ? "new-password" : "current-password"
+                }
+                maxLength={128}
+                minLength={8}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder={
+                  mode === "sign-up"
+                    ? "Password (8 characters or more)"
+                    : "Password"
+                }
+                required
+                type="password"
+                value={password}
+              />
+              <Button
+                className="mt-1 h-10 w-full tracking-tight"
+                disabled={opening !== null}
+                size="lg"
+                type="submit"
+              >
+                {opening === "password"
+                  ? mode === "sign-up"
+                    ? "Creating account…"
+                    : "Signing in…"
+                  : mode === "sign-up"
+                    ? "Create account"
+                    : "Sign in"}
+              </Button>
+              <p className="text-center text-sm text-muted-foreground">
+                {mode === "sign-up"
+                  ? "Already have an account? "
+                  : "New here? "}
+                <button
+                  className="underline underline-offset-4 hover:text-foreground"
+                  onClick={() => {
+                    setError(null);
+                    setMode(mode === "sign-up" ? "sign-in" : "sign-up");
+                  }}
+                  type="button"
+                >
+                  {mode === "sign-up" ? "Sign in" : "Create an account"}
+                </button>
+              </p>
+              {providers.length > 0 ? (
+                <div className="mt-1 mb-1 flex items-center gap-3">
+                  <Separator className="flex-1" />
+                  <span className="text-muted-foreground text-xs">or</span>
+                  <Separator className="flex-1" />
+                </div>
+              ) : null}
+            </form>
+          ) : null}
           {providers.length > 0 && !options?.ssoRequired ? (
             providerButtons
-          ) : options?.sso || options?.ssoRequired ? null : (
+          ) : passwordOffered || options?.sso || options?.ssoRequired ? null : (
             <p className="text-center text-sm text-muted-foreground">
               Sign-in isn't set up yet. An admin has to set it up first.
             </p>
@@ -224,7 +349,7 @@ function SignScreen() {
            */}
           {options?.sso ? (
             <form className="mt-3" onSubmit={handleDomainSignIn}>
-              {providers.length > 0 ? (
+              {providers.length > 0 || passwordOffered ? (
                 <div className="mb-3 flex items-center gap-3">
                   <Separator className="flex-1" />
                   <span className="text-muted-foreground text-xs">or</span>

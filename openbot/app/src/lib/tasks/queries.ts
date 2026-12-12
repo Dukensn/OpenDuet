@@ -106,9 +106,9 @@ export function liveStatus(status: TaskStatus, busy: boolean): TaskStatus {
 
 /** The pill's word for each status. */
 export const TASK_STATUS_LABEL: Record<TaskStatus, string> = {
-  working: "Working",
-  needs_input: "Needs input",
-  ready_for_review: "Ready for review",
+  working: "En préparation",
+  needs_input: "Attend ta réponse",
+  ready_for_review: "Prête à relire",
   resolved: "Resolved",
   failed: "Failed",
 };

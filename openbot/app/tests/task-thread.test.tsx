@@ -451,15 +451,15 @@ test("the card's pill follows the task: Working, Needs input, then Ready for rev
     </QueryClientProvider>,
   );
   const pill = () => view.container.querySelector("[data-status]");
-  await waitFor(() => expect(pill()?.textContent).toBe("Working"));
+  await waitFor(() => expect(pill()?.textContent).toBe("En préparation"));
 
   tasks = [rosa({ status: "needs_input" })];
   await act(() => queryClient.invalidateQueries({ queryKey: taskKeys.all }));
-  await waitFor(() => expect(pill()?.textContent).toBe("Needs input"));
+  await waitFor(() => expect(pill()?.textContent).toBe("Attend ta réponse"));
 
   tasks = [rosa({ status: "ready_for_review" })];
   await act(() => queryClient.invalidateQueries({ queryKey: taskKeys.all }));
-  await waitFor(() => expect(pill()?.textContent).toBe("Ready for review"));
+  await waitFor(() => expect(pill()?.textContent).toBe("Prête à relire"));
 
   // The person replied in the task, and its conversation is running a turn: Working again.
   await act(async () => {
@@ -485,7 +485,7 @@ test("the card's pill follows the task: Working, Needs input, then Ready for rev
       pageParams: [""],
     });
   });
-  await waitFor(() => expect(pill()?.textContent).toBe("Working"));
+  await waitFor(() => expect(pill()?.textContent).toBe("En préparation"));
 });
 
 test("Chat's task line is one line: the hook, a live glyph and the title, opening the task, with no card", async () => {
@@ -615,7 +615,7 @@ test("the task page reads as a report: how it was noticed, where it stands, deci
   expect(sheet.textContent).toContain(noticedLine(rosa()));
   await waitFor(() =>
     expect(sheet.querySelector("[data-status]")?.textContent).toBe(
-      "Ready for review",
+      "Prête à relire",
     ),
   );
 
@@ -860,7 +860,9 @@ test("the task page of one that couldn't finish says why in the Bot's words, and
     expect(posted).toEqual(["/api/openduet/tasks/rosa/again"]),
   );
   await waitFor(() =>
-    expect(sheet.querySelector("[data-status]")?.textContent).toBe("Working"),
+    expect(sheet.querySelector("[data-status]")?.textContent).toBe(
+      "En préparation",
+    ),
   );
   expect(sheet.querySelector("[data-failure]")).toBeNull();
   expect(
@@ -897,9 +899,7 @@ test("a reply typed on a failed task runs it again with the person's words, neve
   const box = within(sheet).getByRole("textbox");
   // The task page's reply bar, with no attachment button while a reply runs the task.
   expect(sheet.innerHTML).toContain("Reply to OpenDuet");
-  expect(
-    within(sheet).queryByRole("button", { name: "Attach a file" }),
-  ).toBeNull();
+  expect(within(sheet).queryByRole("button", { name: "Ajouter" })).toBeNull();
   type(box, "Use the Oat Satin glaze.");
   await waitFor(() =>
     expect(posted).toEqual(["/api/openduet/tasks/rosa/again"]),
@@ -910,7 +910,9 @@ test("a reply typed on a failed task runs it again with the person's words, neve
   ]);
   expect(within(sheet).getByText("Use the Oat Satin glaze.")).toBeTruthy();
   await waitFor(() =>
-    expect(sheet.querySelector("[data-status]")?.textContent).toBe("Working"),
+    expect(sheet.querySelector("[data-status]")?.textContent).toBe(
+      "En préparation",
+    ),
   );
 });
 
@@ -1008,7 +1010,7 @@ test.each([
     });
     await waitFor(() =>
       expect(sheet.querySelector("[data-status]")?.textContent).toBe(
-        "Ready for review",
+        "Prête à relire",
       ),
     );
     expect(within(sheet).queryByText("Queued")).toBeNull();
@@ -1075,7 +1077,7 @@ test.each([undefined, "Couldn't save this reply. Try again."])(
       within(sheet).getByRole("button", { name: "Try this task again" }),
     );
     expect((await within(sheet).findByRole("alert")).textContent).toBe(
-      "OpenDuet is still finishing something. Send this again when it's done.",
+      "Amend3 is still finishing something. Send this again when it's done.",
     );
     expect(posted).toEqual(["/api/openduet/tasks/rosa/again"]);
     expect(replyBodies).toEqual([]);
@@ -1085,7 +1087,9 @@ test.each([undefined, "Couldn't save this reply. Try again."])(
       queryClient.invalidateQueries({ queryKey: taskKeys.detail("rosa") }),
     );
     await waitFor(() =>
-      expect(sheet.querySelector("[data-status]")?.textContent).toBe("Working"),
+      expect(sheet.querySelector("[data-status]")?.textContent).toBe(
+        "En préparation",
+      ),
     );
     const box = within(sheet).getByRole("textbox");
     type(box, "Please keep Friday.");
@@ -1199,13 +1203,13 @@ test("when a task's conversation stops running a turn, where the task stands is 
     </QueryClientProvider>,
   );
   const pill = () => view.container.querySelector("[data-status]");
-  await waitFor(() => expect(pill()?.textContent).toBe("Ready for review"));
+  await waitFor(() => expect(pill()?.textContent).toBe("Prête à relire"));
   await act(async () => busyRoster(true));
-  await waitFor(() => expect(pill()?.textContent).toBe("Working"));
+  await waitFor(() => expect(pill()?.textContent).toBe("En préparation"));
   // The person's turn ended with a question for them; the quiet poll is half a minute away.
   tasks = [rosa({ status: "needs_input" })];
   await act(async () => busyRoster(false));
-  await waitFor(() => expect(pill()?.textContent).toBe("Needs input"), {
+  await waitFor(() => expect(pill()?.textContent).toBe("Attend ta réponse"), {
     timeout: 2_000,
   });
 });
@@ -1321,7 +1325,7 @@ test.each(["ready_for_review", "needs_input"] as const)(
     const { view } = app("/tasks/rosa");
     const sheet = await view.findByRole("dialog", { name: rosa().title });
     const attach = await within(sheet).findByRole("button", {
-      name: "Attach a file",
+      name: "Ajouter",
     });
     expect((attach as HTMLButtonElement).disabled).toBe(false);
     const input = sheet.querySelector('input[type="file"]');
@@ -1424,7 +1428,7 @@ test("a task failing while a file is being composed keeps that draft instead of 
   serving();
   const { view } = app("/tasks/rosa");
   const sheet = await view.findByRole("dialog", { name: rosa().title });
-  await within(sheet).findByRole("button", { name: "Attach a file" });
+  await within(sheet).findByRole("button", { name: "Ajouter" });
   fireEvent.change(sheet.querySelector('input[type="file"]')!, {
     target: {
       files: [

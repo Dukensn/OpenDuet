@@ -34,7 +34,7 @@ import { BROKERED_PROBE_OUTCOMES } from "../../server/src/plugins/store";
  *
  * Neither screen had a test, which is how two defects survived a wave review and a final one.
  *
- * THE FIRST is that a successful disconnect went on reading "Connected". The row's state is
+ * THE FIRST is that a successful disconnect went on reading "Connecté". The row's state is
  * `confirmBrokered.data?.connected ?? <the recorded row>`, and a mutation's `data` is not query
  * state: disconnecting invalidated the queries, the recorded row went away, and the vendor's old
  * answer — set by the confirm-on-mount, whose dependencies had not changed — kept winning. The
@@ -44,7 +44,7 @@ import { BROKERED_PROBE_OUTCOMES } from "../../server/src/plugins/store";
  *
  * THE SECOND is a deployment with no Composio key. The confirm answers 503, both screens swallow
  * it by design, and the state fell back to the stale local row — so every reader was told
- * "Connected" on a deployment that cannot reach the broker at all, with no sign anything was wrong
+ * "Connecté" on a deployment that cannot reach the broker at all, with no sign anything was wrong
  * until a Bot call refused. `docs/plugins/composio.md` has always claimed the page says the key is
  * missing; nothing implemented it.
  *
@@ -801,16 +801,16 @@ test("a disconnect that lands stops reading Connected and offers Connect again",
   const view = renderAccountScreen(queryClient());
 
   // Connected first, on the vendor's own answer — otherwise the assertion below proves nothing.
-  const disconnect = await view.findByRole("button", { name: "Disconnect" });
-  expect(view.queryByText("Connected")).toBeTruthy();
+  const disconnect = await view.findByRole("button", { name: "Déconnecter" });
+  expect(view.queryByText("Connecté")).toBeTruthy();
 
   await userEvent.click(disconnect);
 
   await waitFor(() =>
-    expect(view.queryByRole("button", { name: "Connect" })).toBeTruthy(),
+    expect(view.queryByRole("button", { name: "Connecter" })).toBeTruthy(),
   );
-  expect(view.queryByText("Connected")).toBeNull();
-  expect(view.queryByRole("button", { name: "Disconnect" })).toBeNull();
+  expect(view.queryByText("Connecté")).toBeNull();
+  expect(view.queryByRole("button", { name: "Déconnecter" })).toBeNull();
   // The whole reason this matters: with Disconnect still on screen the person presses it again,
   // and the second DELETE files a row claiming an account was disconnected when there was none.
   expect(server.deletes).toBe(1);
@@ -824,7 +824,7 @@ test("a deployment with no Composio key says the app is not available yet and of
   installDeployment({
     composioConfigured: false,
     // A row left over from when a key WAS set: the app keeps its row and its grants, which is the
-    // exact state that used to read "Connected" on a deployment that cannot reach the broker.
+    // exact state that used to read "Connecté" on a deployment that cannot reach the broker.
     recorded: true,
     confirms: true,
   });
@@ -833,9 +833,9 @@ test("a deployment with no Composio key says the app is not available yet and of
 
   expect(await view.findByText(/isn't set up yet/)).toBeTruthy();
   expect(view.queryByText(NAMES_THE_SETTING)).toBeNull();
-  expect(view.queryByText("Connected")).toBeNull();
-  expect(view.queryByRole("button", { name: "Disconnect" })).toBeNull();
-  expect(view.queryByRole("button", { name: "Connect" })).toBeNull();
+  expect(view.queryByText("Connecté")).toBeNull();
+  expect(view.queryByRole("button", { name: "Déconnecter" })).toBeNull();
+  expect(view.queryByRole("button", { name: "Connecter" })).toBeNull();
 });
 
 test("somebody who abandoned consent reads as not connected, not as an error", async () => {
@@ -849,8 +849,8 @@ test("somebody who abandoned consent reads as not connected, not as an error", a
 
   const view = renderAccountScreen(queryClient());
 
-  expect(await view.findByRole("button", { name: "Connect" })).toBeTruthy();
-  expect(view.queryByText("Connected")).toBeNull();
+  expect(await view.findByRole("button", { name: "Connecter" })).toBeTruthy();
+  expect(view.queryByText("Connecté")).toBeNull();
   // Not a failure of this page: it asked a question and got an answer. A red sentence across the
   // top would report the page's own question as this person's problem.
   expect(view.queryByRole("alert")).toBeNull();
@@ -866,16 +866,16 @@ test("the connector's admin page draws the same row, and its disconnect clears t
 
   const view = renderAdminScreen(queryClient());
 
-  const disconnect = await view.findByRole("button", { name: "Disconnect" });
-  expect(view.queryByText("Connected")).toBeTruthy();
+  const disconnect = await view.findByRole("button", { name: "Déconnecter" });
+  expect(view.queryByText("Connecté")).toBeTruthy();
 
   await userEvent.click(disconnect);
 
   await waitFor(() =>
-    expect(view.queryByRole("button", { name: "Connect" })).toBeTruthy(),
+    expect(view.queryByRole("button", { name: "Connecter" })).toBeTruthy(),
   );
-  expect(view.queryByText("Connected")).toBeNull();
-  expect(view.queryByRole("button", { name: "Disconnect" })).toBeNull();
+  expect(view.queryByText("Connecté")).toBeNull();
+  expect(view.queryByRole("button", { name: "Déconnecter" })).toBeNull();
   expect(server.deletes).toBe(1);
 });
 
@@ -889,9 +889,9 @@ test("the admin page says the key is missing too, rather than offering an action
   const view = renderAdminScreen(queryClient());
 
   expect(await view.findByText(NAMES_THE_SETTING)).toBeTruthy();
-  expect(view.queryByText("Key missing")).toBeTruthy();
-  expect(view.queryByText("Connected")).toBeNull();
-  expect(view.queryByRole("button", { name: "Disconnect" })).toBeNull();
+  expect(view.queryByText("Clé manquante")).toBeTruthy();
+  expect(view.queryByText("Connecté")).toBeNull();
+  expect(view.queryByRole("button", { name: "Déconnecter" })).toBeNull();
   // The app is still enabled and still says how it is reached — the row is honest about what is
   // still true, rather than reading as a connector that has gone away.
   expect(view.queryByText("How this is reached")).toBeTruthy();
@@ -922,7 +922,7 @@ test("a key app asks for what the app asked for, with its own help text", async 
 
   const view = renderAccountScreen(queryClient());
 
-  await userEvent.click(await view.findByRole("button", { name: "Connect" }));
+  await userEvent.click(await view.findByRole("button", { name: "Connecter" }));
 
   // Labelled by what the app called it, which is how a person finds the box the vendor's own
   // instructions are about.
@@ -1006,11 +1006,11 @@ test("a key the broker refuses says so inside the dialog, not only behind it", a
 
   const view = renderAccountScreen(queryClient());
 
-  await userEvent.click(await view.findByRole("button", { name: "Connect" }));
+  await userEvent.click(await view.findByRole("button", { name: "Connecter" }));
   const dialog = await view.findByRole("dialog");
   await userEvent.type(await view.findByLabelText("API Key"), "pplx-mistyped");
   await userEvent.click(
-    within(dialog).getByRole("button", { name: "Connect" }),
+    within(dialog).getByRole("button", { name: "Connecter" }),
   );
 
   /*
@@ -1064,7 +1064,7 @@ test("an app that could not be asked what it needs says why, inside the dialog",
 
   const view = renderAccountScreen(queryClient());
 
-  await userEvent.click(await view.findByRole("button", { name: "Connect" }));
+  await userEvent.click(await view.findByRole("button", { name: "Connecter" }));
   const dialog = await view.findByRole("dialog");
 
   await waitFor(() =>
@@ -1088,7 +1088,9 @@ test("a consent app's Connect leaves for the vendor's own page", async () => {
   try {
     const view = renderAccountScreen(queryClient());
 
-    await userEvent.click(await view.findByRole("button", { name: "Connect" }));
+    await userEvent.click(
+      await view.findByRole("button", { name: "Connecter" }),
+    );
 
     /*
      * The whole of what this press does, and the reason the case below is worth having: the row
@@ -1118,7 +1120,9 @@ test("a typed scheme this screen does not know is refused, not navigated to unde
   try {
     const view = renderAccountScreen(queryClient());
 
-    await userEvent.click(await view.findByRole("button", { name: "Connect" }));
+    await userEvent.click(
+      await view.findByRole("button", { name: "Connecter" }),
+    );
 
     /*
      * THE DEFECT THIS IS ABOUT. The mutation was declared to answer a `string`, the unwrapped key
@@ -1229,8 +1233,8 @@ function renderRow(account: BrokeredAccount) {
 test("both kinds say Connected, and the line beneath says how", () => {
   const consent = renderRow(accountState({ connected: true, kind: "consent" }));
 
-  expect(consent.getByText("Connected")).toBeTruthy();
-  expect(consent.getByText(/Signed in with Gmail\./)).toBeTruthy();
+  expect(consent.getByText("Connecté")).toBeTruthy();
+  expect(consent.getByText(/Connecté avec Gmail\./)).toBeTruthy();
 
   cleanup();
 
@@ -1246,7 +1250,7 @@ test("both kinds say Connected, and the line beneath says how", () => {
   // The same word, deliberately: what differs between a consent screen and a key somebody typed is
   // not whether the account is live, and a second word for it would invite a distinction there is
   // no fact behind.
-  expect(key.getByText("Connected")).toBeTruthy();
+  expect(key.getByText("Connecté")).toBeTruthy();
   expect(
     key.getByText(
       `Connected with your key. Last checked ${asDay(CHECKED_AT)}.`,
@@ -1268,7 +1272,7 @@ test("a per-action broker offers no whole-app Connect, and still offers Disconne
   );
 
   expect(disconnected.queryByRole("button", { name: /Connect/ })).toBeNull();
-  expect(disconnected.getByText("Approved per action")).toBeTruthy();
+  expect(disconnected.getByText("Approuvé action par action")).toBeTruthy();
 
   cleanup();
 
@@ -1286,9 +1290,9 @@ test("a per-action broker offers no whole-app Connect, and still offers Disconne
     }),
   );
 
-  expect(connected.getByText("Connected")).toBeTruthy();
-  expect(connected.getByRole("button", { name: "Disconnect" })).toBeTruthy();
-  expect(connected.queryByText("Approved per action")).toBeNull();
+  expect(connected.getByText("Connecté")).toBeTruthy();
+  expect(connected.getByRole("button", { name: "Déconnecter" })).toBeTruthy();
+  expect(connected.queryByText("Approuvé action par action")).toBeNull();
 });
 
 test("a whole-app broker keeps its Connect", () => {
@@ -1299,7 +1303,7 @@ test("a whole-app broker keeps its Connect", () => {
   const view = renderRow(accountState({ kind: "consent" }));
 
   expect(view.getByRole("button", { name: /Connect/ })).toBeTruthy();
-  expect(view.queryByText("Approved per action")).toBeNull();
+  expect(view.queryByText("Approuvé action par action")).toBeNull();
 });
 
 test("an app needing no account offers nothing to press", () => {
@@ -1328,7 +1332,7 @@ test("Re-check appears only where a check is possible, and asks when pressed", a
     }),
   );
 
-  await userEvent.click(checkable.getByRole("button", { name: "Re-check" }));
+  await userEvent.click(checkable.getByRole("button", { name: "Revérifier" }));
   expect(checks).toBe(1);
 
   cleanup();
@@ -1349,7 +1353,7 @@ test("Re-check appears only where a check is possible, and asks when pressed", a
     }),
   );
 
-  expect(unchecked.queryByRole("button", { name: "Re-check" })).toBeNull();
+  expect(unchecked.queryByRole("button", { name: "Revérifier" })).toBeNull();
   expect(unchecked.getByText(/hasn't been checked with Gmail/)).toBeTruthy();
 });
 
@@ -1380,10 +1384,10 @@ test("a connected consent app offers no Re-check at all", () => {
     }),
   );
 
-  expect(view.queryByRole("button", { name: "Re-check" })).toBeNull();
+  expect(view.queryByRole("button", { name: "Revérifier" })).toBeNull();
   // The row is otherwise itself: a live account somebody can still end.
-  expect(view.getByRole("button", { name: "Disconnect" })).toBeTruthy();
-  expect(view.getByText(/Signed in with Gmail\./)).toBeTruthy();
+  expect(view.getByRole("button", { name: "Déconnecter" })).toBeTruthy();
+  expect(view.getByText(/Connecté avec Gmail\./)).toBeTruthy();
 });
 
 /**
@@ -1660,7 +1664,7 @@ test("Re-check is offered where the key is bad and withheld where there is nothi
     }),
   );
 
-  await userEvent.click(rejected.getByRole("button", { name: "Re-check" }));
+  await userEvent.click(rejected.getByRole("button", { name: "Revérifier" }));
   expect(checks).toBe(1);
 
   cleanup();
@@ -1678,10 +1682,12 @@ test("Re-check is offered where the key is bad and withheld where there is nothi
     }),
   );
 
-  expect(nothingToCheck.queryByRole("button", { name: "Re-check" })).toBeNull();
+  expect(
+    nothingToCheck.queryByRole("button", { name: "Revérifier" }),
+  ).toBeNull();
   // Still a live account somebody can end: the missing button is about checking, not about acting.
   expect(
-    nothingToCheck.getByRole("button", { name: "Disconnect" }),
+    nothingToCheck.getByRole("button", { name: "Déconnecter" }),
   ).toBeTruthy();
 });
 
@@ -1719,7 +1725,7 @@ test("a key re-checked and then disconnected stops claiming it was checked", asy
     ),
   ).toBeTruthy();
 
-  await userEvent.click(view.getByRole("button", { name: "Re-check" }));
+  await userEvent.click(view.getByRole("button", { name: "Revérifier" }));
   await waitFor(() =>
     expect(
       view.queryByText(
@@ -1728,7 +1734,7 @@ test("a key re-checked and then disconnected stops claiming it was checked", asy
     ).toBeTruthy(),
   );
 
-  await userEvent.click(view.getByRole("button", { name: "Disconnect" }));
+  await userEvent.click(view.getByRole("button", { name: "Déconnecter" }));
 
   await waitFor(() =>
     expect(
@@ -1737,24 +1743,24 @@ test("a key re-checked and then disconnected stops claiming it was checked", asy
   );
   // The account is gone; the answer the re-check gave was about it and must go with it.
   expect(view.queryByText(/Last checked/)).toBeNull();
-  expect(view.queryByRole("button", { name: "Re-check" })).toBeNull();
+  expect(view.queryByRole("button", { name: "Revérifier" })).toBeNull();
 
   /*
    * AND THE ANSWER MUST NOT COME BACK WITH THE NEXT KEY. A mutation's `data` is not query state:
    * without it being thrown away, connecting again leaves the re-check's old verdict standing, and
    * the row reads "last checked" about a key entered seconds ago that nothing has ever tried.
    */
-  await userEvent.click(view.getByRole("button", { name: "Connect" }));
+  await userEvent.click(view.getByRole("button", { name: "Connecter" }));
   const dialog = await view.findByRole("dialog");
   await userEvent.type(
     await view.findByLabelText("API Key"),
     "pplx-a-fresh-one",
   );
   await userEvent.click(
-    within(dialog).getByRole("button", { name: "Connect" }),
+    within(dialog).getByRole("button", { name: "Connecter" }),
   );
 
-  await waitFor(() => expect(view.queryByText("Connected")).toBeTruthy());
+  await waitFor(() => expect(view.queryByText("Connecté")).toBeTruthy());
   expect(view.queryByText(/hasn't been checked with Gmail/)).toBeTruthy();
   expect(view.queryByText(/Last checked/)).toBeNull();
 });
@@ -1804,7 +1810,7 @@ test("a re-check's verdict is still there after a reload, because the server wro
 
   expect(await view.findByText(/hasn't been checked with Gmail/)).toBeTruthy();
 
-  await userEvent.click(view.getByRole("button", { name: "Re-check" }));
+  await userEvent.click(view.getByRole("button", { name: "Revérifier" }));
   await waitFor(() =>
     expect(view.queryByText(/Your key didn't pass a check with/)).toBeTruthy(),
   );
@@ -1825,7 +1831,7 @@ test("a re-check's verdict is still there after a reload, because the server wro
   expect(reloaded.queryByText(/Last checked/)).toBeNull();
   // The way back out, which is withheld on exactly the render somebody would look for it.
   expect(
-    await reloaded.findByRole("button", { name: "Re-check" }),
+    await reloaded.findByRole("button", { name: "Revérifier" }),
   ).toBeTruthy();
 });
 
@@ -1869,7 +1875,7 @@ test("a re-check the vendor refused stops saying when the key was last checked",
     ),
   ).toBeTruthy();
 
-  await userEvent.click(view.getByRole("button", { name: "Re-check" }));
+  await userEvent.click(view.getByRole("button", { name: "Revérifier" }));
 
   // Composio's own words, which is the half that was never in doubt.
   await waitFor(() => expect(view.queryByText(REFUSED_RECHECK)).toBeTruthy());
@@ -1880,7 +1886,7 @@ test("a re-check the vendor refused stops saying when the key was last checked",
   );
   expect(view.queryByText(/Last checked/)).toBeNull();
   // Still theirs to press again, because the key is what is wrong and it is fixable at the vendor.
-  expect(view.getByRole("button", { name: "Re-check" })).toBeTruthy();
+  expect(view.getByRole("button", { name: "Revérifier" })).toBeTruthy();
 });
 
 test("a key refused with its account left standing stops offering Connect", async () => {
@@ -1914,11 +1920,11 @@ test("a key refused with its account left standing stops offering Connect", asyn
 
   const view = renderAccountScreen(queryClient());
 
-  await userEvent.click(await view.findByRole("button", { name: "Connect" }));
+  await userEvent.click(await view.findByRole("button", { name: "Connecter" }));
   const dialog = await view.findByRole("dialog");
   await userEvent.type(await view.findByLabelText("API Key"), "pplx-mistyped");
   await userEvent.click(
-    within(dialog).getByRole("button", { name: "Connect" }),
+    within(dialog).getByRole("button", { name: "Connecter" }),
   );
 
   // In the dialog and in the banner both, which the press above already has its own test for.
@@ -1928,10 +1934,10 @@ test("a key refused with its account left standing stops offering Connect", asyn
 
   // The act the sentence names, on the page the sentence names.
   await waitFor(() =>
-    expect(view.queryByRole("button", { name: "Disconnect" })).toBeTruthy(),
+    expect(view.queryByRole("button", { name: "Déconnecter" })).toBeTruthy(),
   );
   // And never the press that would only be refused again for an account that already exists.
-  expect(view.queryByRole("button", { name: "Connect" })).toBeNull();
+  expect(view.queryByRole("button", { name: "Connecter" })).toBeNull();
   // The row says which of the three states it is in, too: the key was tried and refused.
   expect(view.queryByText(/Your key didn't pass a check with/)).toBeTruthy();
 });
@@ -1983,15 +1989,15 @@ for (const [screen, renderScreen] of [
 
     expect(await view.findByRole("alert")).toBeTruthy();
     expect(view.getByRole("alert").textContent).toMatch(
-      /[Cc]ould(n't| not) (load|be loaded)/,
+      /[Cc]ould(n't| not) (load|be loaded)|Impossible de charger/,
     );
 
     // AND NO ROW, WHICH IS THE HALF THAT MATTERS. Connect is the press the route would refuse; the
     // other two are the only ways out of the state, and drawing none of them beside a silent page
     // was the defect.
-    expect(view.queryByRole("button", { name: "Connect" })).toBeNull();
-    expect(view.queryByRole("button", { name: "Re-check" })).toBeNull();
-    expect(view.queryByRole("button", { name: "Disconnect" })).toBeNull();
+    expect(view.queryByRole("button", { name: "Connecter" })).toBeNull();
+    expect(view.queryByRole("button", { name: "Revérifier" })).toBeNull();
+    expect(view.queryByRole("button", { name: "Déconnecter" })).toBeNull();
     // And never a sentence about the account, in either direction.
     expect(view.queryByText(/Your key didn't pass a check with/)).toBeNull();
     expect(view.queryByText(/hasn't been checked with Gmail/)).toBeNull();
@@ -2034,7 +2040,7 @@ test("the administrator's connector screen keeps the rest of the page when the c
   // The row is still withheld and still says why, which is the fix this one must not undo.
   expect(await view.findByRole("alert")).toBeTruthy();
   expect(view.getByRole("alert").textContent).toMatch(
-    /[Cc]ould(n't| not) (load|be loaded)/,
+    /[Cc]ould(n't| not) (load|be loaded)|Impossible de charger/,
   );
 
   // AND THE PAGE IS STILL THERE. The switch is how a server is removed from this deployment, and
@@ -2079,7 +2085,7 @@ test("a rejected key still says so on a page that has only read, and still offer
   // And never the sentence that is false here.
   expect(view.queryByText(/hasn't been checked with Gmail/)).toBeNull();
   // The way back: a key corrected at the vendor is worth a second check, not a second connection.
-  expect(await view.findByRole("button", { name: "Re-check" })).toBeTruthy();
+  expect(await view.findByRole("button", { name: "Revérifier" })).toBeTruthy();
 
   cleanup();
 
@@ -2106,7 +2112,7 @@ test("a rejected key still says so on a page that has only read, and still offer
   expect(
     await admin.findByText(/Your key didn't pass a check with/),
   ).toBeTruthy();
-  expect(await admin.findByRole("button", { name: "Re-check" })).toBeTruthy();
+  expect(await admin.findByRole("button", { name: "Revérifier" })).toBeTruthy();
 });
 
 test("a key nothing was tried on offers Re-check once the app has something to try, and still says nothing was tried", async () => {
@@ -2135,7 +2141,7 @@ test("a key nothing was tried on offers Re-check once the app has something to t
     }),
   );
 
-  expect(row.getByRole("button", { name: "Re-check" })).toBeTruthy();
+  expect(row.getByRole("button", { name: "Revérifier" })).toBeTruthy();
   expect(row.getByText(/hasn't been checked with Gmail/)).toBeTruthy();
   /*
    * AND IN THE PAST TENSE, which is what keeps the line and the button from contradicting each
@@ -2171,7 +2177,7 @@ test("a key nothing was tried on offers Re-check once the app has something to t
   const view = renderAccountScreen(queryClient());
 
   expect(await view.findByText(/hasn't been checked with Gmail/)).toBeTruthy();
-  expect(await view.findByRole("button", { name: "Re-check" })).toBeTruthy();
+  expect(await view.findByRole("button", { name: "Revérifier" })).toBeTruthy();
 
   cleanup();
 
@@ -2190,7 +2196,7 @@ test("a key nothing was tried on offers Re-check once the app has something to t
   const admin = renderAdminScreen(queryClient());
 
   expect(await admin.findByText(/hasn't been checked with Gmail/)).toBeTruthy();
-  expect(await admin.findByRole("button", { name: "Re-check" })).toBeTruthy();
+  expect(await admin.findByRole("button", { name: "Revérifier" })).toBeTruthy();
 });
 
 /**
@@ -2240,7 +2246,7 @@ test("a form reopened after the app changed its fields draws today's fields, and
 
   const view = renderAccountScreen(queryClient());
 
-  await userEvent.click(await view.findByRole("button", { name: "Connect" }));
+  await userEvent.click(await view.findByRole("button", { name: "Connecter" }));
   const first = await view.findByRole("dialog");
   await userEvent.type(
     await within(first).findByLabelText("Subdomain"),
@@ -2252,7 +2258,7 @@ test("a form reopened after the app changed its fields draws today's fields, and
   // What the vendor publishes for this app now, which is not what it published above.
   server.publish([PERPLEXITY_KEY, FIRECRAWL_BASE_URL]);
 
-  await userEvent.click(view.getByRole("button", { name: "Connect" }));
+  await userEvent.click(view.getByRole("button", { name: "Connecter" }));
   const second = await view.findByRole("dialog");
   const baseUrl = (await within(second).findByLabelText(
     "Base URL",
@@ -2266,7 +2272,7 @@ test("a form reopened after the app changed its fields draws today's fields, and
     "pplx-typed-today",
   );
   await userEvent.click(
-    within(second).getByRole("button", { name: "Connect" }),
+    within(second).getByRole("button", { name: "Connecter" }),
   );
 
   await waitFor(() => expect(server.submitted.length).toBe(1));
@@ -2315,7 +2321,7 @@ test("a form reopened while the app is being asked again opens on the list it al
    * The first open, which genuinely has nothing to open on: this deployment has never asked this
    * app anything. That is the state the waiting line is written for, and it is still drawn here.
    */
-  await userEvent.click(await view.findByRole("button", { name: "Connect" }));
+  await userEvent.click(await view.findByRole("button", { name: "Connecter" }));
   await within(await view.findByRole("dialog")).findByLabelText("Subdomain");
   await userEvent.click(
     within(view.getByRole("dialog")).getByRole("button", { name: "Close" }),
@@ -2324,7 +2330,7 @@ test("a form reopened while the app is being asked again opens on the list it al
 
   // The second open, with the app's answer held so the render it opens on can be read.
   const release = server.holdFields();
-  await userEvent.click(view.getByRole("button", { name: "Connect" }));
+  await userEvent.click(view.getByRole("button", { name: "Connecter" }));
   const opened = within(await view.findByRole("dialog"));
 
   // THE CLAIM ITSELF: the list this deployment already had, drawn while the new one is in flight.
@@ -2355,7 +2361,7 @@ test("a form reopened while the app is being asked again opens on the list it al
   // And the name the app has stopped publishing is gone, rather than left to go up with the rest.
   expect(dialog.queryByLabelText("Subdomain")).toBeNull();
 
-  await userEvent.click(dialog.getByRole("button", { name: "Connect" }));
+  await userEvent.click(dialog.getByRole("button", { name: "Connecter" }));
 
   await waitFor(() => expect(server.submitted.length).toBe(1));
   expect(server.submitted[0]).toEqual({
@@ -2383,7 +2389,7 @@ test("a form reopened against an app that cannot be asked shows the refusal, not
 
   const view = renderAccountScreen(queryClient());
 
-  await userEvent.click(await view.findByRole("button", { name: "Connect" }));
+  await userEvent.click(await view.findByRole("button", { name: "Connecter" }));
   await within(await view.findByRole("dialog")).findByLabelText("Subdomain");
   await userEvent.click(
     within(view.getByRole("dialog")).getByRole("button", { name: "Close" }),
@@ -2396,7 +2402,7 @@ test("a form reopened against an app that cannot be asked shows the refusal, not
     status: 502,
   });
 
-  await userEvent.click(view.getByRole("button", { name: "Connect" }));
+  await userEvent.click(view.getByRole("button", { name: "Connecter" }));
   const dialog = within(await view.findByRole("dialog"));
 
   expect(
@@ -2442,14 +2448,14 @@ test("a typed key is gone from the mutation's own state once the request has set
   const accepted = queryClient();
   const view = renderAccountScreen(accepted);
 
-  await userEvent.click(await view.findByRole("button", { name: "Connect" }));
+  await userEvent.click(await view.findByRole("button", { name: "Connecter" }));
   const dialog = await view.findByRole("dialog");
   await userEvent.type(await view.findByLabelText("API Key"), TYPED_SECRET);
   await userEvent.click(
-    within(dialog).getByRole("button", { name: "Connect" }),
+    within(dialog).getByRole("button", { name: "Connecter" }),
   );
 
-  await waitFor(() => expect(view.queryByText("Connected")).toBeTruthy());
+  await waitFor(() => expect(view.queryByText("Connecté")).toBeTruthy());
   expect(retainedInputs(accepted)).not.toContain(TYPED_SECRET);
 
   cleanup();
@@ -2472,12 +2478,14 @@ test("a typed key is gone from the mutation's own state once the request has set
   const refused = queryClient();
   const second = renderAccountScreen(refused);
 
-  await userEvent.click(await second.findByRole("button", { name: "Connect" }));
+  await userEvent.click(
+    await second.findByRole("button", { name: "Connecter" }),
+  );
   const refusedDialog = await second.findByRole("dialog");
   const input = (await second.findByLabelText("API Key")) as HTMLInputElement;
   await userEvent.type(input, TYPED_SECRET);
   await userEvent.click(
-    within(refusedDialog).getByRole("button", { name: "Connect" }),
+    within(refusedDialog).getByRole("button", { name: "Connecter" }),
   );
 
   await waitFor(() =>
@@ -2642,7 +2650,7 @@ test("a re-check that spent nothing leaves the rejection the record still names"
     await view.findByText(/Your key didn't pass a check with/),
   ).toBeTruthy();
 
-  await userEvent.click(view.getByRole("button", { name: "Re-check" }));
+  await userEvent.click(view.getByRole("button", { name: "Revérifier" }));
 
   /*
    * THE BUTTON GOING IS WHAT SAYS THE PRESS LANDED, and it is asserted first for that reason: the
@@ -2650,7 +2658,7 @@ test("a re-check that spent nothing leaves the rejection the record still names"
    * would pass against a click that never reached the deployment at all.
    */
   await waitFor(() =>
-    expect(view.queryByRole("button", { name: "Re-check" })).toBeNull(),
+    expect(view.queryByRole("button", { name: "Revérifier" })).toBeNull(),
   );
 
   // And the three facts this person can act on are all still on the row.

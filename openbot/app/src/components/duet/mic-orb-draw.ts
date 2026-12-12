@@ -164,26 +164,26 @@ const INK: Rgb = [20, 16, 33];
  * base. `violet` is also the deep tone the grilles are made of, and `mag` the light their slots glow
  * with; `shade` tints the sphere's rim, as an rgb triple.
  *
- * Ocean is OpenDuet's own. The other three are the orb's other colours, the same four the launch
+ * Ocean is Amend3's own: its orange. Ember took the old blue so other Bots stay distinct. The other three are the orb's other colours, the same four the launch
  * film's title draws (launch-film/film/src/duet/micorb.ts), and are what every other Bot wears, so a
  * roster reads as one family of Duets rather than OpenDuet beside unrelated discs.
  */
 const PALETTES = {
   ocean: {
+    pink: [0.7, 0.17, 52],
+    blue: [0.8, 0.14, 68],
+    violet: [0.48, 0.14, 42],
+    mag: [0.88, 0.09, 74],
+    bg: [0.95, 0.03, 68],
+    shade: "72,30,6",
+  },
+  ember: {
     pink: [0.75, 0.13, 232],
     blue: [0.74, 0.13, 205],
     violet: [0.53, 0.2, 262],
     mag: [0.86, 0.08, 220],
     bg: [0.93, 0.025, 235],
     shade: "14,30,80",
-  },
-  ember: {
-    pink: [0.66, 0.19, 15],
-    blue: [0.8, 0.15, 72],
-    violet: [0.6, 0.19, 38],
-    mag: [0.88, 0.12, 90],
-    bg: [0.95, 0.03, 70],
-    shade: "92,34,20",
   },
   lime: {
     pink: [0.88, 0.19, 125],
@@ -203,7 +203,7 @@ const PALETTES = {
   },
 } as const;
 
-/** One of the orb's colours. Ocean is OpenDuet's own. */
+/** One of the orb's colours. Ocean is Amend3's own: its orange. Ember took the old blue so other Bots stay distinct. */
 export type OrbColour = keyof typeof PALETTES;
 type Tone = "pink" | "blue" | "violet" | "mag" | "bg";
 

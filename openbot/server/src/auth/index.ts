@@ -367,6 +367,24 @@ export function createAuth(
       encryptOAuthTokens: true,
     },
     plugins,
+    /*
+     * Email and password, only when the deployment asked for it.
+     *
+     * Sign-up goes through the same `user.create.before` hook as every provider, so the domain
+     * allowlist and the deny list hold for it too, and `validateUserInfo` sees it as
+     * `email-password`. Signing in to an account that already exists does not pass through
+     * `validateUserInfo`, which is why `session.create.before` below asks the SSO question again.
+     */
+    ...(authConfig.emailPassword
+      ? {
+          emailAndPassword: {
+            enabled: true,
+            minPasswordLength: 8,
+            maxPasswordLength: 128,
+            autoSignIn: true,
+          },
+        }
+      : {}),
     socialProviders: {
       ...(authConfig.google ? { google: authConfig.google } : {}),
       ...(authConfig.microsoft
@@ -451,12 +469,58 @@ export function createAuth(
            * And again for somebody who already has an account. The user hook above only fires for a
            * new one, so without this a removed person signs straight back in.
            */
-          before: async (session) => {
+          before: async (session, context) => {
             const [user] = await database
               .select({ email: users.email })
               .from(users)
               .where(eq(users.id, session.userId))
               .limit(1);
+            /*
+             * SSO-required, for a password sign-in to an account that already exists.
+             *
+             * `validateUserInfo` only runs when an account is created, so without this an
+             * administrator turning SSO on would leave every existing password a way around it.
+             */
+            if (user && context?.path === "/sign-in/email") {
+              const verdict = await decideSignInMethod({
+                method: "email-password",
+                email: user.email,
+                ssoRequired: async () =>
+                  (await enterpriseStore.settings()).ssoRequired,
+                initialAdminEmails: authConfig.initialAdminEmails,
+              });
+              if (verdict === "refuse") {
+                await record(auditStore, {
+                  eventType: "session.refused",
+                  targetType: "person",
+                  targetId: session.userId,
+                  actorUserId: session.userId,
+                  payload: {
+                    email: user.email,
+                    provider: "email-password",
+                    reason: "SSO is required on this deployment",
+                  },
+                });
+                throw new APIError("FORBIDDEN", {
+                  message: SSO_REQUIRED_MESSAGE,
+                });
+              }
+              if (verdict === "break_glass") {
+                await record(auditStore, {
+                  eventType: "session.break_glass",
+                  targetType: "person",
+                  targetId: session.userId,
+                  actorUserId: session.userId,
+                  payload: {
+                    email: user.email,
+                    provider: "email-password",
+                    action: "sign-in",
+                    reason:
+                      "SSO is required, and this address is named in INITIAL_ADMIN_EMAILS, so it was let in another way",
+                  },
+                });
+              }
+            }
             /*
              * And again for an account that already exists, for the reason the deny list is checked
              * twice: the user hook fires only for a new one, so a domain later removed from the

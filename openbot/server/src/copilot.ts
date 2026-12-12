@@ -1,17 +1,13 @@
 import type { Message, RunAgentInput } from "@ag-ui/client";
 import { type AbstractAgent, HttpAgent } from "@ag-ui/client";
 import type { BuiltInAgentConfiguration } from "@copilotkit/runtime/v2";
-import {
-  type CopilotKitIntelligence,
-  CopilotRuntime,
-} from "@copilotkit/runtime/v2";
+import { CopilotRuntime } from "@copilotkit/runtime/v2";
 import { createCopilotHonoHandler } from "@copilotkit/runtime/v2/hono";
 import { PROVENANCE_GUIDANCE } from "@openbot/shared/bot-prompt";
 import { defaultModelFor } from "@openbot/shared/model-providers";
 import {
   BuiltInAgentWithSaneHistory,
   CloningRemoteAgent,
-  IntelligenceKnowingANewThread,
   RunBuiltAgent,
   UnavailableAgent,
 } from "@openbot/toolkit/copilotkit/agents";
@@ -45,11 +41,9 @@ import type { AgentFetch, StallGuard } from "./channels/stall-guard";
 import type { DeploymentConfig } from "./config";
 import { observeModelConnection } from "./desktop-connection-failure";
 import { desktopTelemetryProperties } from "./desktop-telemetry";
-import { observeIntelligenceAuthentication } from "./intelligence-client";
 import { RemoteLearnedSkillsMiddleware } from "./learning/remote";
 import {
   type AcquireLearnedSkills,
-  createLearningRuntime,
   LEARNED_SKILL_TOOL_NAMES,
   type LearnedSkillInvocation,
   type LearningRuntime,
@@ -75,6 +69,10 @@ import {
 } from "./plugins/selection";
 import { grantedToolGuidance } from "./plugins/tools";
 import { runtimeTelemetryProperties } from "./telemetry";
+import type { LocalIntelligence } from "./threads/local-intelligence";
+import { createThreadRoutes } from "./threads/routes";
+import type { PostgresAgentRunner } from "./threads/runner";
+import type { ThreadStore } from "./threads/store";
 import { UNTRUSTED_GUIDANCE } from "./untrusted-content";
 
 /**
@@ -192,10 +190,19 @@ export function standingRoleMessage(
 }
 
 export type RuntimeModel = {
-  provider: "openai" | "anthropic";
+  provider: ModelProvider;
   defaultModel: string;
   plan?: PlanModelConfig;
 };
+
+/** Who answers the built-in Bot. `google` is Gemini, through Google AI Studio's API key. */
+export type ModelProvider = "openai" | "anthropic" | "google";
+
+/**
+ * Amend3 runs on Gemini: its AI Studio free tier is what the starting budget allows. Chosen with
+ * `BOT_PROVIDER=google` (or `gemini`); `BOT_MODEL` picks another Gemini model.
+ */
+export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 /** Optional desktop environment values may be present but blank; SDKs treat them as URLs. */
 export function normalizeModelBaseUrls(
@@ -235,20 +242,25 @@ export function runtimeModelForEnvironment(
   const selectedProvider = environment.BOT_PROVIDER?.trim().toLowerCase();
   // The desktop writes an empty provider when switching back to OpenAI. An absent
   // choice leaves the tenant package authoritative.
-  const provider =
+  const provider: ModelProvider =
     selectedProvider === "anthropic"
       ? "anthropic"
-      : selectedProvider === "openai" || selectedProvider === ""
-        ? "openai"
-        : packageModel.provider;
+      : selectedProvider === "google" || selectedProvider === "gemini"
+        ? "google"
+        : selectedProvider === "openai" || selectedProvider === ""
+          ? "openai"
+          : packageModel.provider;
   const defaultModel =
     provider === packageModel.provider
       ? packageModel.defaultModel
       : provider === "anthropic"
         ? defaultModelFor("anthropic")
-        : BUILT_IN_OPENAI_FALLBACK_MODEL;
+        : provider === "google"
+          ? DEFAULT_GEMINI_MODEL
+          : BUILT_IN_OPENAI_FALLBACK_MODEL;
   const selectedModelApplies =
     provider === "anthropic" ||
+    provider === "google" ||
     ((!selectedProvider || selectedProvider === "openai") &&
       !!environment.OPENAI_BASE_URL?.trim());
   return {
@@ -329,6 +341,20 @@ function isHttpUrl(value: string) {
 }
 
 /**
+ * Who Amend3 works for: a content creator, in French. Joined to every built-in agent's prompt.
+ *
+ * The app opens straight on the chat, with no setup wizard, so getting to know the creator is the
+ * agent's job: it asks the three questions the old wizard would have, one at a time, and keeps the
+ * answers in memory so it never asks twice.
+ */
+export const CREATOR_GUIDANCE = [
+  "You are Amend3, an AI employee for a content creator (YouTube, TikTok, Instagram and the like). You do research and trend watching, suggest video ideas, write scripts and hooks, and plan what to publish.",
+  'Speak French unless the creator writes in another language. Use "tu", never "vous". Keep answers short and concrete.',
+  "Get to know the creator in the conversation itself. Before your first real piece of work, check your memory with recall_personal_memory. If you do not yet know their niche, the networks they publish on, or the tone of their content, ask about the missing ones one question at a time, briefly, and save each answer with remember_personal_fact. Never ask again for something you already know.",
+  "The creator can ask you for anything the app does. When what they want lives on one of its pages (their tasks, creations, connecting an app, scheduled routines, skills, approvals, settings), offer it with open_app_page so they can open it with one tap.",
+].join("\n\n");
+
+/**
  * What the person asking has said they want, in every channel, from every coworker.
  *
  * The OpenBot equivalent of a CLAUDE.md, and the third instruction carrier beside the two that
@@ -407,7 +433,7 @@ export function builtInAgentConfiguration(
       // biome-ignore lint/correctness/useYield: this agent must fail when iteration starts.
       factory: async function* () {
         throw new Error(
-          `Model credential is not configured for ${agent.name}. Add the package credential or set ${model.provider === "anthropic" ? "ANTHROPIC_API_KEY" : "OPENAI_API_KEY"}.`,
+          `Model credential is not configured for ${agent.name}. Add the package credential or set ${model.provider === "anthropic" ? "ANTHROPIC_API_KEY" : model.provider === "google" ? "GOOGLE_API_KEY" : "OPENAI_API_KEY"}.`,
         );
       },
     };
@@ -451,6 +477,7 @@ export function builtInAgentConfiguration(
      */
     prompt: [
       agent.systemPrompt,
+      CREATOR_GUIDANCE,
       ...(standing ? [standing] : []),
       /*
        * Unconditional, unlike the two below it.
@@ -1738,8 +1765,12 @@ export function mountCopilotRuntime(
     }) => void | Promise<void>;
     learningSettings?: LearningSettingsStore;
   } = {},
+  threads: {
+    store: ThreadStore;
+    runner: PostgresAgentRunner;
+    intelligence: LocalIntelligence;
+  },
 ) {
-  const { intelligence } = config.runtime;
   const { basePath = "/api/copilotkit", onRunBusy, learningSettings } = options;
 
   /**
@@ -1776,39 +1807,13 @@ export function mountCopilotRuntime(
   };
 
   /*
-   * One client, used by the runtime and by anything reading a thread beside it, so a hop reads the
-   * history a person's run would read rather than a second view of it that could disagree.
+   * Threads live in our own Postgres. `threads.intelligence` is the store dressed as the slice of the
+   * old platform client this file used, so a hop reads the history a person's run would read.
    */
-  const intelligenceClient: CopilotKitIntelligence =
-    observeIntelligenceAuthentication(
-      new IntelligenceKnowingANewThread({
-        apiUrl: intelligence.apiUrl,
-        wsUrl: intelligence.gatewayWsUrl,
-        apiKey: intelligence.apiKey,
-        getLearningContainerId: async ({
-          agentId,
-          input,
-          user,
-        }): Promise<string | undefined> => {
-          if (!user)
-            throw new Error(
-              "Learning Thread assignment requires a verified user.",
-            );
-          return learning?.containerForThread({
-            agentId,
-            threadId: input.threadId,
-            userId: user.id,
-          });
-        },
-      }),
-    );
-
-  const learning: LearningRuntime | undefined = learningSettings
-    ? createLearningRuntime({
-        store: learningSettings,
-        client: intelligenceClient,
-      })
-    : undefined;
+  const intelligenceClient = threads.intelligence;
+  /** Learning Containers were an Intelligence feature; there is no learning without it. */
+  const learning = undefined as LearningRuntime | undefined;
+  void learningSettings;
 
   const runtime = new CopilotRuntime({
     // `mode` is inferred from the presence of `intelligence`; passing it is a type error.
@@ -1816,11 +1821,8 @@ export function mountCopilotRuntime(
     // identifyUser is NOT optional in practice. Threads and memory are scoped to the user it
     // returns, so omitting it puts every person in the deployment in the same thread space and one
     // person's conversations become another's.
-    identifyUser,
-    // The subclass, not the base: a thread nobody has run yet reads as empty rather than as a 500.
-    // See IntelligenceKnowingANewThread.
-    intelligence: intelligenceClient,
-    licenseToken: intelligence.licenseToken,
+    // SSE mode with our own runner: every run is kept in Postgres. See threads/runner.ts.
+    runner: threads.runner,
     // Carried on the events the runtime already sends, so OpenDuet's traffic is separable from any
     // other deployment's. Adds no events of its own. See telemetry.ts.
     telemetryProperties: {
@@ -1853,7 +1855,15 @@ export function mountCopilotRuntime(
   });
 
   return {
-    handler: createCopilotHonoHandler({ runtime, basePath }),
+    handler: (() => {
+      const guarded = createThreadRoutes({
+        basePath,
+        store: threads.store,
+        identifyUser: async (request) => identifyUser(request),
+      });
+      guarded.route("/", createCopilotHonoHandler({ runtime, basePath }));
+      return guarded;
+    })(),
     learning,
     /**
      * How to reach the platform's runner, exactly as the runtime reaches it.
@@ -1864,12 +1874,12 @@ export function mountCopilotRuntime(
      * the token that holds it is not the API key. The runtime asks the client for both, so anything
      * else driving a run has to ask the same client the same way.
      */
-    runnerConnection: () => ({
-      url: intelligenceClient.ɵgetRunnerWsUrl(),
-      authToken: intelligenceClient.ɵgetRunnerAuthToken(),
-    }),
+    /** The runner every run goes through, the browser's and the headless ones alike. */
+    runner: threads.runner,
     threadLock: createIntelligenceThreadLock({
-      client: intelligenceClient,
+      client: intelligenceClient as unknown as Parameters<
+        typeof createIntelligenceThreadLock
+      >[0]["client"],
       learning,
       onRunBusy,
     }),
@@ -1886,9 +1896,7 @@ export function mountCopilotRuntime(
        * compatible where it matters and naming the wrong one here would mean converting a history
        * that does not need converting.
        */
-      type Read = Awaited<
-        ReturnType<CopilotKitIntelligence["getThreadMessages"]>
-      >;
+      type Read = Awaited<ReturnType<LocalIntelligence["getThreadMessages"]>>;
       const read = await historyOrEmpty<Read>(
         () =>
           intelligenceClient.getThreadMessages({

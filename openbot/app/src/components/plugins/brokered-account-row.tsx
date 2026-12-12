@@ -828,7 +828,7 @@ function accountSentence(input: {
    * mail is an argument, not a branch — see this file's opening comment.
    */
   return account.connected
-    ? `Signed in with ${title}. ${connectedDescription}`
+    ? `Connecté avec ${title}. ${connectedDescription}`
     : disconnectedDescription;
 }
 
@@ -921,7 +921,7 @@ export function BrokeredAccountRow({
         <ItemContent>
           {/* Not "Connect your account": the row is also the connected state, and a title has to
               read for both. */}
-          <ItemTitle>{heading ?? "Your account"}</ItemTitle>
+          <ItemTitle>{heading ?? "Ton compte"}</ItemTitle>
           {/* Unclamped where the key is missing: that sentence is the only place the setting is
               named, so it is the point rather than a hint. */}
           <ItemDescription
@@ -961,7 +961,9 @@ export function BrokeredAccountRow({
                * at it twice. A button that cannot work is worse than no button — it invites the
                * second press that files a record of an act that did not happen.
                */
-              <span className="text-muted-foreground text-xs">Key missing</span>
+              <span className="text-muted-foreground text-xs">
+                Clé manquante
+              </span>
             ) : account.connected ? (
               <>
                 {/* Decorative: the word beside it already says which. */}
@@ -970,7 +972,7 @@ export function BrokeredAccountRow({
                   className="size-1.5 rounded-full bg-emerald-500"
                 />
                 {/* The same word for both kinds. The line beneath says what it rests on. */}
-                <span className="text-muted-foreground text-xs">Connected</span>
+                <span className="text-muted-foreground text-xs">Connecté</span>
                 {/*
                  * OFFERED ONLY ON A KEY APP, BECAUSE THAT IS THE ONLY KIND A RE-CHECK IS AN ACT ON.
                  * A consent connection is written verified by the confirm, with no probe behind it,
@@ -1005,7 +1007,7 @@ export function BrokeredAccountRow({
                     type="button"
                     variant="outline"
                   >
-                    {account.rechecking ? "Checking…" : "Re-check"}
+                    {account.rechecking ? "Vérification…" : "Revérifier"}
                   </Button>
                 ) : null}
                 <Button
@@ -1015,7 +1017,7 @@ export function BrokeredAccountRow({
                   type="button"
                   variant="outline"
                 >
-                  Disconnect
+                  Déconnecter
                 </Button>
               </>
             ) : account.authorizesPerAction ? (
@@ -1028,12 +1030,12 @@ export function BrokeredAccountRow({
                * grows a whole-app consent, so the step it names does not exist. What this person
                * wants is the action list, and the sentence beside this row sends them to it.
                *
-               * IT SAYS THE MECHANISM AND NOT A STATE. "Approved per action" is true before anybody
+               * IT SAYS THE MECHANISM AND NOT A STATE. "Approuvé action par action" is true before anybody
                * has approved anything and stays true after all of it is approved; the account's own
                * state is the branch above, which this one is reached only by failing.
                */
               <span className="text-muted-foreground text-xs">
-                Approved per action
+                Approuvé action par action
               </span>
             ) : (
               /* The arrow says this leaves OpenBot for the vendor's consent page. It does. */
@@ -1056,7 +1058,7 @@ export function BrokeredAccountRow({
                 type="button"
                 variant="outline"
               >
-                Connect
+                Connecter
                 <IconArrowUpRight />
               </Button>
             )}
@@ -1069,7 +1071,7 @@ export function BrokeredAccountRow({
           <DialogHeader>
             {/* The title the row above cannot have: this exists only while the account is not
                 connected, so it is free to name the act rather than the subject. */}
-            <DialogTitle>Connect your account</DialogTitle>
+            <DialogTitle>Connecte ton compte</DialogTitle>
           </DialogHeader>
           <DialogBody className="mt-4">
             {/*

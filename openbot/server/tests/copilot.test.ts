@@ -16,6 +16,7 @@ import type { LoadAttachment } from "../src/copilot";
 import {
   buildAgents,
   builtInAgentConfiguration,
+  CREATOR_GUIDANCE,
   createRequestAgents,
   type LoadInstructions,
   registeredAgentFromRow,
@@ -143,7 +144,7 @@ describe("deployment model selection", () => {
     environment: Record<string, string | undefined>,
   ) {
     const config = loadConfig({ ...testEnvironment(), ...environment });
-    expect(config.runtime.mode).toBe("intelligence");
+    expect(config.runtime.mode).toBe("local");
     const tenantPackage = await loadTenantPackage(packagePath);
     const model = runtimeModelForEnvironment(tenantPackage.model, environment);
     const recorder = new LLMock();
@@ -224,6 +225,29 @@ describe("deployment model selection", () => {
    * not the same source: OpenAI's is the built-in Bot's own (it speaks the Responses API), Anthropic's
    * is the shared spec's. See BUILT_IN_OPENAI_FALLBACK_MODEL in copilot.ts.
    */
+  test.each([{ BOT_PROVIDER: "google" }, { BOT_PROVIDER: " Gemini " }])(
+    "Amend3 runs on Gemini when the provider names Google: %j",
+    (environment) => {
+      const model = runtimeModelForEnvironment(
+        { provider: "openai", defaultModel: "gpt-from-package" },
+        environment,
+      );
+      expect(model.provider).toBe("google");
+      expect(model.defaultModel).toBe("gemini-3.5-flash-lite");
+    },
+  );
+
+  test("BOT_MODEL picks another Gemini model", () => {
+    const model = runtimeModelForEnvironment(
+      { provider: "openai", defaultModel: "gpt-from-package" },
+      { BOT_PROVIDER: "google", BOT_MODEL: " gemini-3.8-flash " },
+    );
+    expect(model).toMatchObject({
+      provider: "google",
+      defaultModel: "gemini-3.8-flash",
+    });
+  });
+
   test("switched to OpenAI with no model named, the built-in Bot falls back to its own OpenAI model", () => {
     const model = runtimeModelForEnvironment(
       { provider: "anthropic", defaultModel: "claude-from-package" },
@@ -318,7 +342,7 @@ describe("registered Copilot agents", () => {
       model: "openai/gpt-5.6-terra",
       // The provenance rule is unconditional, so even a Bot with no tools and no computer carries
       // it. That Bot needs it most: nothing it says was read anywhere.
-      prompt: `Be helpful.\n\n${PROVENANCE_GUIDANCE}\n\n${UNTRUSTED_GUIDANCE}`,
+      prompt: `Be helpful.\n\n${CREATOR_GUIDANCE}\n\n${PROVENANCE_GUIDANCE}\n\n${UNTRUSTED_GUIDANCE}`,
       apiKey: "openai-secret",
     });
   });
@@ -1304,7 +1328,7 @@ describe("a person's standing instructions", () => {
       // Byte for byte what a deployment had before any of this existed, which is what most people
       // on most days get.
       expect(prompt).toBe(
-        `Be helpful.\n\n${PROVENANCE_GUIDANCE}\n\n${UNTRUSTED_GUIDANCE}`,
+        `Be helpful.\n\n${CREATOR_GUIDANCE}\n\n${PROVENANCE_GUIDANCE}\n\n${UNTRUSTED_GUIDANCE}`,
       );
     },
   );

@@ -18,6 +18,10 @@
  * forgery primitive pointed at the deployment's own network.
  */
 
+import {
+  type ResearchRole,
+  researchRoleOfTool,
+} from "@openbot/shared/research";
 /**
  * How a server is authenticated, and whose credential does it.
  *
@@ -31,10 +35,6 @@
 import { isNeverAllowedHostname } from "../computer/target";
 // Type-only, so naming the transport here creates no import cycle with the registry that resolves it.
 import type { CuratedTransportKind } from "./transport";
-import {
-  type ResearchRole,
-  researchRoleOfTool,
-} from "@openbot/shared/research";
 
 export type CatalogueAuth =
   /** Answers without any credential at all. */
@@ -225,7 +225,7 @@ const REVIEWED: readonly CatalogueEntry[] = Object.freeze([
     title: "Parallel Search",
     vendor: "Parallel",
     summary:
-      "Public-web search and source extraction. Free anonymous access for light use.",
+      "Recherche sur le web et extraction des sources. Gratuit, sans compte.",
     host: "https://search.parallel.ai",
     path: "/mcp",
     auth: { kind: "none" },
@@ -237,7 +237,7 @@ const REVIEWED: readonly CatalogueEntry[] = Object.freeze([
     title: "Parallel Search (API key)",
     vendor: "Parallel",
     summary:
-      "Public-web search and extraction using this deployment's Parallel API key.",
+      "Recherche sur le web et extraction, avec la clé Parallel de l'app.",
     host: "https://search.parallel.ai",
     path: "/mcp",
     auth: { kind: "deployment-bearer" },
@@ -248,8 +248,7 @@ const REVIEWED: readonly CatalogueEntry[] = Object.freeze([
     key: "exa",
     title: "Exa Search",
     vendor: "Exa",
-    summary:
-      "Public-web search and page reading. Free rate-limited access without a key.",
+    summary: "Recherche sur le web et lecture des pages. Gratuit, sans clé.",
     host: "https://mcp.exa.ai",
     path: "/mcp",
     auth: { kind: "none" },
@@ -262,7 +261,7 @@ const REVIEWED: readonly CatalogueEntry[] = Object.freeze([
     title: "Exa Search (API key)",
     vendor: "Exa",
     summary:
-      "Public-web search and page reading using this deployment's Exa API key.",
+      "Recherche sur le web et lecture des pages, avec la clé Exa de l'app.",
     host: "https://mcp.exa.ai",
     path: "/mcp",
     // Exa reads its key from `x-api-key`, not from `Authorization`.
@@ -276,7 +275,7 @@ const REVIEWED: readonly CatalogueEntry[] = Object.freeze([
     title: "Firecrawl",
     vendor: "Firecrawl",
     summary:
-      "Public-web search and page scraping. Free access without a key offers search, scrape and parse.",
+      "Recherche sur le web, lecture des articles et des images. Gratuit, sans clé.",
     host: "https://mcp.firecrawl.dev",
     path: "/v2/mcp",
     auth: { kind: "none" },
@@ -289,7 +288,7 @@ const REVIEWED: readonly CatalogueEntry[] = Object.freeze([
     title: "Firecrawl (API key)",
     vendor: "Firecrawl",
     summary:
-      "Public-web search and page scraping using this deployment's Firecrawl API key.",
+      "Recherche sur le web et lecture des pages, avec la clé Firecrawl de l'app.",
     host: "https://mcp.firecrawl.dev",
     path: "/v2/mcp",
     auth: { kind: "deployment-bearer" },
@@ -302,7 +301,7 @@ const REVIEWED: readonly CatalogueEntry[] = Object.freeze([
     key: "google-drive",
     title: "Google Drive",
     vendor: "Google",
-    summary: "Files in the Drive of whoever is asking.",
+    summary: "Les fichiers de ton Google Drive.",
     /*
      * Google publishes one MCP server per Workspace product, each on its own host: Gmail, Docs,
      * Sheets, Slides, Calendar, Chat and People have their own. Drive is here because it is the one
@@ -363,7 +362,7 @@ const REVIEWED: readonly CatalogueEntry[] = Object.freeze([
     key: GOOGLE_WORKSPACE,
     title: "Gmail and Google Calendar",
     vendor: "Google",
-    summary: "Mail and calendar of whoever is asking.",
+    summary: "Ta boîte Gmail et ton agenda Google.",
     /*
      * ONE ENTRY FOR TWO PRODUCTS, on purpose, and not the "each is a further entry" the Drive entry
      * above describes. That was about Google's MCP servers, one host per product. Over REST the two
@@ -421,7 +420,7 @@ const REVIEWED: readonly CatalogueEntry[] = Object.freeze([
     key: "notion",
     title: "Notion",
     vendor: "Notion",
-    summary: "Pages and databases of whoever is asking.",
+    summary: "Tes pages et bases de données Notion.",
     /*
      * The hosted MCP server Notion runs, on the default MCP transport — the first entry to use
      * it. Drive's REST adapter is a workaround for a preview-gated vendor; Notion's server is
@@ -474,11 +473,61 @@ const REVIEWED: readonly CatalogueEntry[] = Object.freeze([
     docsUrl: "https://developers.notion.com/guides/mcp/build-mcp-client",
   },
   {
+    key: "higgsfield",
+    title: "Higgsfield",
+    vendor: "Higgsfield",
+    summary: "Images, vidéos et voix générées avec tes crédits Higgsfield.",
+    host: "https://mcp.higgsfield.ai",
+    path: "/mcp",
+    auth: {
+      kind: "user-oauth",
+      // From https://mcp.higgsfield.ai/.well-known/oauth-authorization-server, verified live.
+      authorizationUrl: "https://mcp.higgsfield.ai/oauth2/authorize",
+      tokenUrl: "https://mcp.higgsfield.ai/oauth2/token",
+      /*
+       * Higgsfield publishes no revocation_endpoint. The token endpoint answers a revocation with a
+       * 4xx, which reads as "refused": the connection is still removed here, and the creator ends
+       * the grant at the vendor from their Higgsfield account if they want it gone there too.
+       */
+      revokeUrl: "https://mcp.higgsfield.ai/oauth2/token",
+      scopes: Object.freeze(["openid", "email", "offline_access"]),
+      clientRegistration: "dynamic",
+      registrationUrl: "https://mcp.higgsfield.ai/oauth2/register",
+    },
+    writeTools: Object.freeze([]),
+    /*
+     * Almost every Higgsfield tool spends the creator's credits (generate_*, upscale_*, publish…)
+     * and the list grows every week. So this entry names its READS instead: anything advertised
+     * and not listed here is a write and waits for the creator's approval.
+     */
+    readTools: Object.freeze([
+      "balance",
+      "estimate_audio_cost",
+      "estimate_image_cost",
+      "estimate_video_cost",
+      "get_preset_instructions",
+      "get_presets",
+      "get_project",
+      "jobs_wait",
+      "list_projects",
+      "list_voices",
+      "models_explore",
+      "show_generation_by_ids",
+      "show_generations",
+      "show_medias",
+      "show_plans_and_credits",
+      "show_usage_limits",
+      "tiktok_music_trending",
+    ]),
+    docsUrl:
+      "https://higgsfield.ai/creator-hub/help-center/integrations/how-do-i-connect-higgsfield-to-ai-agent",
+  },
+  {
     key: "routines",
     title: "Routines",
     vendor: "OpenBot",
     summary:
-      "Standing instructions a Bot runs on a schedule, as whoever scheduled them.",
+      "Les tâches que ton agent fait tout seul à heure fixe, comme la veille du matin.",
     /*
      * First-party and in-process: no host to dial, no credential to hold. In the catalogue anyway,
      * because the catalogue is where a deployment decides WHICH Bots may do WHAT — and scheduling

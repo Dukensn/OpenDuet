@@ -29,7 +29,7 @@ import { settleReactWork } from "./settle-react-work";
 /**
  * Disconnecting Gmail and Google Calendar, an account this deployment holds the token for.
  *
- * The page used to offer "Disconnect" and then say it couldn't, leaving the token in place. It now
+ * The page used to offer "Déconnecter" and then say it couldn't, leaving the token in place. It now
  * ends the account through the server, which asks Google first, and says what happened: done, or
  * done here with one more step at Google when Google did not confirm it.
  *
@@ -192,8 +192,8 @@ function renderAccount() {
 
 async function pressDisconnect(view: ReturnType<typeof renderAccount>) {
   const user = userEvent.setup({ document });
-  await user.click(await view.findByRole("button", { name: /Connected/ }));
-  await user.click(await view.findByRole("menuitem", { name: "Disconnect" }));
+  await user.click(await view.findByRole("button", { name: /Connecté/ }));
+  await user.click(await view.findByRole("menuitem", { name: "Déconnecter" }));
 }
 
 test("Disconnect ends the account, says so, and the row offers Connect again", async () => {
@@ -202,12 +202,12 @@ test("Disconnect ends the account, says so, and the row offers Connect again", a
 
   expect(
     await view.findByText(
-      "Disconnected. OpenDuet can't use your Google account any more.",
+      "Déconnecté. OpenDuet n'a plus accès à ton compte Google.",
     ),
   ).toBeTruthy();
   expect(deletes).toEqual(["/api/plugins/servers/google-workspace/connection"]);
   await waitFor(() =>
-    expect(view.getByRole("button", { name: "Connect" })).toBeTruthy(),
+    expect(view.getByRole("button", { name: "Connecter" })).toBeTruthy(),
   );
   // The old "can't disconnect here yet" sentence, and the old product name, are gone.
   expect(view.queryByText(/can't disconnect here/)).toBeNull();
@@ -221,7 +221,7 @@ test("when Google did not confirm it, the person is told the one step left", asy
 
   expect(
     await view.findByText(
-      "Disconnected here. Google didn't confirm it, so also remove OpenDuet in your Google account's third-party access settings.",
+      "Déconnecté ici. Google ne l'a pas confirmé : retire aussi OpenDuet dans les accès tiers de ton compte Google.",
     ),
   ).toBeTruthy();
 });
@@ -242,5 +242,5 @@ test("when Google could not be reached, the server's sentence is shown and the a
   expect(alert.textContent).toBe(
     "Couldn't reach Google, so nothing was disconnected. Try again in a moment.",
   );
-  expect(view.getByRole("button", { name: /Connected/ })).toBeTruthy();
+  expect(view.getByRole("button", { name: /Connecté/ })).toBeTruthy();
 });

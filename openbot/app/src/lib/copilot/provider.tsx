@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
 import { a2uiProviderOptions } from "./a2ui";
+import { OpenPageTool } from "./open-page-tool";
 import { SignInTool } from "./sign-in-tool";
 import "./a2ui.css";
 import { ActiveBotProvider } from "./active-bot";
@@ -15,10 +16,10 @@ import { HandoffTool } from "./handoff-tool";
 import { MorningBriefTool } from "./morning-brief-tool";
 import { OfferTaskTool } from "./offer-task-tool";
 import { PageCardTool } from "./page-card-tool";
-import { TaskCardTool } from "./task-card-tool";
 import { ReplyChipsTool } from "./reply-chips-tool";
 import { SandboxedTools } from "./sandboxed-tools";
 import { SkillTools } from "./skill-tools";
+import { TaskCardTool } from "./task-card-tool";
 
 /**
  * Whether CopilotKit's developer inspector is drawn over the app. Off unless a developer asks for it
@@ -84,6 +85,8 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
         <ComputerTools />
         {/* The private sign-in request: a card whose form posts to the server, never to the Bot. */}
         <SignInTool />
+        {/* Amend3: a card in Chat that opens any page of the app. See open-page-tool.tsx. */}
+        <OpenPageTool />
         {/*
           Draws a Bot bringing in another Bot. Registers no tool: `message_bot` runs on the server,
           where the grant and the caps are. A hop that happens off-screen is the thing to avoid.

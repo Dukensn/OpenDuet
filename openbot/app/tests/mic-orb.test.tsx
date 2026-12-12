@@ -131,12 +131,12 @@ describe("the orb's motion", () => {
 });
 
 describe("Ocean", () => {
-  test("the sphere's base is a pale blue and its grilles a deep one", () => {
+  test("the sphere's base is a pale orange and its grilles a deep one, Amend3's colour", () => {
     const pal = palette(1, 0);
     const [r, g, b] = pal.bg;
-    expect(b).toBeGreaterThan(r);
+    expect(r).toBeGreaterThan(b);
     expect(Math.min(r, g, b)).toBeGreaterThan(200);
-    expect(pal.violet[2]).toBeGreaterThan(pal.violet[0]);
+    expect(pal.violet[0]).toBeGreaterThan(pal.violet[2]);
     expect(Math.max(...pal.violet)).toBeLessThan(230);
   });
 

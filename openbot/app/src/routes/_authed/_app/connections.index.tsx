@@ -115,35 +115,35 @@ export const Route = createFileRoute("/_authed/_app/connections/")({
 export const AUTHORIZATION_NOTICES: ReadonlyMap<string, string> = new Map([
   [
     "no-broker",
-    "Connecting apps isn't set up yet, so nothing was recorded. Ask an admin to set it up.",
+    "La connexion des apps n'est pas encore configurée. Rien n'a été enregistré.",
   ],
   [
     "not-supported",
-    "Apps here connect once, with Connect on the app's page. They aren't authorized one action at a time.",
+    "Les apps se connectent une seule fois, avec le bouton Connecter sur leur page.",
   ],
   [
     "missing-handle",
-    "That link doesn't say which authorization it finishes, so nothing was done. Start again from the app's page.",
+    "Ce lien ne correspond à aucune autorisation. Recommence depuis la page de l'app.",
   ],
   [
     "no-attempt",
-    "There's no authorization in progress for you to finish. It may have expired, or started in another session. Start again from the app's page.",
+    "Aucune autorisation en cours. Elle a peut-être expiré. Recommence depuis la page de l'app.",
   ],
   [
     "vendor-unavailable",
-    `The app didn't answer when ${appConfig.brand.productName} tried to finish that authorization, so nothing was recorded. Try the link again in a moment.`,
+    `L'app n'a pas répondu quand ${appConfig.brand.productName} a voulu finir l'autorisation. Rien n'a été enregistré. Réessaie dans un instant.`,
   ],
   [
     "not-your-authorization",
-    "That link doesn't match the authorization you have in progress, so nothing was recorded. Finish it in the tab you started it in, or start again from the app's page.",
+    "Ce lien ne correspond pas à ton autorisation en cours. Termine-la dans l'onglet d'origine, ou recommence depuis la page de l'app.",
   ],
   [
     "not-finished",
-    "That authorization hasn't finished yet, so nothing was recorded. Finish it at the app, then open the link again.",
+    "L'autorisation n'est pas terminée. Termine-la dans l'app, puis rouvre le lien.",
   ],
   [
     "authorization-failed",
-    "The app didn't complete that authorization, so nothing was recorded. Start again from the app's page.",
+    "L'app n'a pas terminé l'autorisation. Recommence depuis la page de l'app.",
   ],
   [
     "context-changed",
@@ -163,7 +163,7 @@ export const AUTHORIZATION_NOTICES: ReadonlyMap<string, string> = new Map([
   ],
   [
     "not-recorded",
-    "Couldn't record that authorization, so nothing was saved. Start again from the app's page, or ask an admin if it keeps happening.",
+    "Impossible d'enregistrer l'autorisation. Recommence depuis la page de l'app.",
   ],
 ]);
 
@@ -397,8 +397,8 @@ function RouteComponent() {
         </p>
       ) : null}
       <PageSection
-        description="The apps and accounts your Bots use as you. Open one to connect it or change it."
-        title="Your connections"
+        description="Les apps et les comptes que ton agent utilise pour toi. Touche une app pour la connecter."
+        title="Tes connexions"
       >
         {/*
          * BOTH APP READS DECIDE THIS. A `/api/plugins` that succeeded beside a
@@ -408,34 +408,33 @@ function RouteComponent() {
          */}
         {loading ? null : plugins.error || connections.error ? (
           <p className="mt-4 text-destructive text-sm" role="alert">
-            Couldn't load your connections. Reload the page, or ask an admin if
-            it keeps happening.
+            Impossible de charger tes connexions. Recharge la page.
           </p>
         ) : rows.length === 0 ? (
           <PageEmpty>
-            Nothing to connect yet. Apps show up here once an admin turns them
-            on.
+            Rien à connecter pour l'instant. Les apps apparaîtront ici dès
+            qu'elles seront prêtes.
           </PageEmpty>
         ) : (
           <>
             <p className="mt-4 text-xs text-muted-foreground">
-              {inUse} in use · {rows.length} in all
+              {inUse} connectée{inUse > 1 ? "s" : ""} · {rows.length} au total
             </p>
             <InputGroup className="mt-3 h-11 border-transparent bg-muted/60 shadow-none dark:bg-muted/60">
               <InputGroupAddon>
                 <IconSearch aria-hidden="true" className="size-4" />
               </InputGroupAddon>
               <InputGroupInput
-                aria-label="Search connections"
+                aria-label="Chercher une connexion"
                 className="h-11"
-                placeholder="Search connections"
+                placeholder="Chercher une connexion"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
             </InputGroup>
             {matching.length === 0 ? (
               <p className="mt-8 text-sm text-muted-foreground" role="status">
-                Nothing matches “{search.trim()}”.
+                Aucun résultat pour « {search.trim()} ».
               </p>
             ) : (
               <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-2 @min-[36rem]:grid-cols-2">
@@ -448,8 +447,7 @@ function RouteComponent() {
         )}
         {links.error || providers.error ? (
           <p className="mt-4 text-destructive text-sm" role="alert">
-            Couldn't load GitHub and Slack, so they aren't listed. Reload the
-            page.
+            Impossible de charger GitHub et Slack. Recharge la page.
           </p>
         ) : null}
       </PageSection>
@@ -500,16 +498,18 @@ function ConnectionStateLabel({ state }: { state: ConnectionRow["state"] }) {
           aria-hidden="true"
           className="size-3.5 text-emerald-600 dark:text-emerald-400"
         />
-        Connected
+        Connectée
       </span>
     );
   }
   if (state === "team") {
-    return <span className="text-xs text-muted-foreground">Team account</span>;
+    return (
+      <span className="text-xs text-muted-foreground">Compte partagé</span>
+    );
   }
   return (
     <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">
-      {state === "needs_reconnect" ? "Reconnect" : "Connect"}
+      {state === "needs_reconnect" ? "Reconnecter" : "Connecter"}
     </span>
   );
 }

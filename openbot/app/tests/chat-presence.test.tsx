@@ -403,7 +403,7 @@ test("the composer reports what is typed, and the empty box a send leaves", asyn
   expect(seen.at(-1)).toBe("");
 });
 
-test("the header's orb is the one Chat reports to", async () => {
+test("the header is the menu and a new topic, like Claude's, with no tab bar under it", async () => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
@@ -418,7 +418,12 @@ test("the header's orb is the one Chat reports to", async () => {
     routeTree: createRootRoute({
       component: () => (
         <ChatPresenceProvider>
-          <ShellHeader floating menuOpen={false} onMenu={() => {}} />
+          <ShellHeader
+            floating
+            menuOpen={false}
+            onMenu={() => {}}
+            onNewTopic={() => {}}
+          />
           <Reporter turn={{ working: true }} />
         </ChatPresenceProvider>
       ),
@@ -430,8 +435,7 @@ test("the header's orb is the one Chat reports to", async () => {
       <RouterProvider router={router as never} />
     </QueryClientProvider>,
   );
-  const link = await view.findByRole("link", { name: /chat$/ });
-  expect(link.querySelector("[data-state]")?.getAttribute("data-state")).toBe(
-    "thinking",
-  );
+  await view.findByRole("button", { name: /^Menu/ });
+  expect(view.getByRole("button", { name: "Nouveau sujet" })).toBeTruthy();
+  expect(view.queryByRole("navigation", { name: "Principal" })).toBeNull();
 });

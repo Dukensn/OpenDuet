@@ -1,8 +1,8 @@
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { DuetIcon } from "@/components/duet/icons";
 import { ChannelTagOf } from "@/components/duet/channel-tag";
+import { DuetIcon } from "@/components/duet/icons";
 import { DuetCard, Tile } from "@/components/duet/kit";
 import type { AgentProfile } from "@/lib/agents/queries";
 import { cancelFollowUpMutationOptions } from "@/lib/bot-lifecycle/mutations";
@@ -10,6 +10,7 @@ import { botActivityQueryOptions } from "@/lib/bot-lifecycle/queries";
 import { createChannelMutationOptions } from "@/lib/channels/mutations";
 import { ONGOING_SEARCH_LIMIT, ongoingChannel } from "@/lib/channels/ongoing";
 import { channelListQueryOptions } from "@/lib/channels/queries";
+import { DURATION, EASE_OUT } from "@/lib/motion";
 import {
   changeProactiveSettingMutationOptions,
   type ProactiveSetting,
@@ -20,7 +21,6 @@ import {
   resolveSuggestionMutationOptions,
   turnOnResearchMutationOptions,
 } from "@/lib/proactive";
-import { DURATION, EASE_OUT } from "@/lib/motion";
 import { useReducedMotionPreference } from "@/lib/reduced-motion";
 import { matchesSearch, type SortOrder, sortByTime } from "@/lib/tasks/groups";
 import { queryClient } from "@/query-client";
@@ -97,7 +97,7 @@ export function UpNextView({
     : undefined;
   const researchOff = Boolean(bot && settings.data && !setting?.enabled);
   const botName = (id: string) =>
-    agents?.find((agent) => agent.id === id)?.name ?? "Your Bot";
+    agents?.find((agent) => agent.id === id)?.name ?? "Ton agent";
 
   if (suggestions.isPending) return null;
   const open = suggestions.data ?? [];
@@ -116,10 +116,10 @@ export function UpNextView({
         control: item.cancellable ? (
           <RowButton
             busy={cancel.isPending && cancel.variables?.id === item.id}
-            label={`Cancel ${item.title}`}
+            label={`Annuler ${item.title}`}
             onClick={() => cancel.mutate({ agentId: bot.id, id: item.id })}
           >
-            Cancel
+            Annuler
           </RowButton>
         ) : undefined,
       }))
@@ -150,7 +150,7 @@ export function UpNextView({
     <div className="flex flex-col gap-5">
       {suggestions.error ? (
         <p className="type-sub px-1 text-duet-red" role="alert">
-          Couldn't load Up next. Reload the page.
+          Impossible de charger À venir. Recharge la page.
         </p>
       ) : null}
       {open.length === 0 && !suggestions.error ? (
@@ -162,7 +162,7 @@ export function UpNextView({
           Nothing matches “{query.trim()}”.
         </p>
       ) : (
-        <section aria-label="Up next">
+        <section aria-label="À venir">
           {/*
            * Positioned, so a card on its way out can be lifted out of the list's flow. Drawn afresh
            * for each search, so typing narrows the list at once rather than fading every card that
@@ -223,7 +223,7 @@ export function UpNextView({
       ) : null}
       {activity.error && bot ? (
         <p className="type-sub px-1 text-duet-red" role="alert">
-          Couldn't load what {bot.name} has lined up. Reload the page.
+          Impossible de charger ce que {bot.name} a prévu. Recharge la page.
         </p>
       ) : null}
       {cancel.error ? (
@@ -232,7 +232,7 @@ export function UpNextView({
         </p>
       ) : null}
       {upcoming.length ? (
-        <ActivityCard rows={upcoming} showTime={false} title="Coming up" />
+        <ActivityCard rows={upcoming} showTime={false} title="Bientôt" />
       ) : null}
     </div>
   );
@@ -258,7 +258,7 @@ function UpNextCard({
 }) {
   const app =
     suggestion.sourceApp || suggestion.sourceLink
-      ? `From ${suggestion.sourceApp ?? "a connected app"}`
+      ? `Depuis ${suggestion.sourceApp ?? "une app connectée"}`
       : null;
   const source = suggestion.sourceLink ? (
     <a
@@ -273,7 +273,7 @@ function UpNextCard({
     app
   );
   const tag = [
-    personAsked(suggestion) ? "You asked" : null,
+    personAsked(suggestion) ? "Demandé par toi" : null,
     from,
     source,
   ].filter(Boolean);
@@ -310,19 +310,19 @@ function UpNextCard({
         ) : null}
         <div className="mt-2.5 flex gap-2">
           <SmallPill
-            aria-label={`Hide ${suggestion.title}`}
+            aria-label={`Masquer ${suggestion.title}`}
             disabled={busy}
             onClick={() => onAnswer("dismiss")}
           >
-            Hide
+            Masquer
           </SmallPill>
           <SmallPill
-            aria-label={`Start ${suggestion.title}`}
+            aria-label={`Lancer ${suggestion.title}`}
             disabled={busy}
             onClick={() => onAnswer("start")}
             primary
           >
-            Start
+            Lancer
           </SmallPill>
         </div>
       </DuetCard>
@@ -354,7 +354,9 @@ function useChatChannel(bot: AgentProfile) {
     if (found) return found.id;
     // Starting a second conversation would take Chat's place, so only start one knowing there is none.
     if (!roster.data || roster.isFetchNextPageError)
-      throw new Error("Couldn't load your conversations. Reload the page.");
+      throw new Error(
+        "Impossible de charger tes discussions. Recharge la page.",
+      );
     return (await createChannel.mutateAsync([bot.id])).id;
   };
   return { find, pending: channels.isPending };
@@ -435,14 +437,14 @@ function TakeOffYourPlate({ bot }: { bot: AgentProfile }) {
 
   return (
     <section
-      aria-label="Up next"
+      aria-label="À venir"
       className="flex flex-col items-center px-6 pt-10 text-center"
     >
       <h2 className="type-title font-semibold text-duet-ink">
-        What can I take off your plate?
+        Qu'est-ce que je peux faire à ta place ?
       </h2>
       <p className="type-sub mt-1.5 text-duet-ink-2">
-        I'll look through your mail and calendar for things I can handle.
+        Je regarde tes e-mails et ton agenda pour trouver ce que je peux gérer.
       </p>
       <ul aria-label="What it checks" className="mt-5 flex gap-3">
         <AppMark icon="mail" name="Gmail" tone="red" />
@@ -454,7 +456,7 @@ function TakeOffYourPlate({ bot }: { bot: AgentProfile }) {
             className="type-row flex h-[46px] items-center font-semibold text-duet-ink-2"
             role="status"
           >
-            <span className="tool-line-running">Looking…</span>
+            <span className="tool-line-running">Je regarde…</span>
           </p>
         ) : (
           <button
@@ -463,7 +465,7 @@ function TakeOffYourPlate({ bot }: { bot: AgentProfile }) {
             onClick={showMe}
             type="button"
           >
-            Show me
+            Montre-moi
             <DuetIcon name="arrowRight" size={18} stroke={2.4} />
           </button>
         )}
@@ -473,15 +475,15 @@ function TakeOffYourPlate({ bot }: { bot: AgentProfile }) {
           </p>
         ) : look?.kind === "nothing" ? (
           <p className="type-label text-duet-ink-2" role="status">
-            Nothing new right now. I'll keep checking.
+            Rien de nouveau pour l'instant. Je continue de regarder.
           </p>
         ) : look?.kind === "failed" ? (
           <p className="type-label text-duet-red" role="alert">
-            Couldn't check just now. Try again.
+            Impossible de vérifier pour l'instant. Réessaie.
           </p>
         ) : look?.kind === "slow" ? (
           <p className="type-label text-duet-ink-2" role="status">
-            This is taking a while. New tasks show up here.
+            Ça prend un peu de temps. Les nouvelles tâches apparaîtront ici.
           </p>
         ) : null}
       </div>
@@ -526,11 +528,11 @@ function ResearchOptIn({
       <Tile icon="bulb" tone="violet" />
       <div className="min-w-0 flex-1">
         <p className="type-row font-semibold text-duet-ink">
-          Let {bot.name} suggest tasks
+          Laisse {bot.name} te proposer des tâches
         </p>
         <p className="type-sub text-duet-ink-2">
-          It checks your connected apps every hour and writes to you when
-          something needs you. It can only read.
+          Il regarde tes apps connectées toutes les heures et t'écrit quand
+          quelque chose a besoin de toi. Il ne fait que lire.
         </p>
         {turnOn.error ? (
           <p className="type-label mt-1 text-duet-red" role="alert">
@@ -540,7 +542,7 @@ function ResearchOptIn({
         <div className="mt-2.5 flex">
           <RowButton
             busy={turnOn.isPending || chat.pending}
-            label="Turn on"
+            label="Activer"
             onClick={() =>
               turnOn.mutate({
                 setting,
@@ -551,7 +553,7 @@ function ResearchOptIn({
             }
             primary
           >
-            Turn on
+            Activer
           </RowButton>
         </div>
       </div>

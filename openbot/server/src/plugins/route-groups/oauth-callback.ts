@@ -169,6 +169,10 @@ export function mountOAuthCallbackRoute({
         return context.redirect(failed);
       }
 
+      await connect
+        .afterConnect?.(state.serverId, state.userId)
+        .catch(() => undefined);
+
       return context.redirect(
         connectedAccountsUrlFor(
           connect.appUrl,

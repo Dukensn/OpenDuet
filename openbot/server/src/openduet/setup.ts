@@ -140,7 +140,7 @@ export type ModelVerdict =
 export type SetupFacts = {
   intelligence: IntelligenceFact;
   model: {
-    provider: "openai" | "anthropic";
+    provider: "openai" | "anthropic" | "google";
     /** Where the key the Bots answer with comes from, or null when there is none. */
     source: "plan" | "credential" | "environment" | null;
     verdict: ModelVerdict;
@@ -175,8 +175,13 @@ export type SetupFacts = {
 const KEY_NAME = {
   openai: "OPENAI_API_KEY",
   anthropic: "ANTHROPIC_API_KEY",
+  google: "GOOGLE_API_KEY",
 } as const;
-const PROVIDER_NAME = { openai: "OpenAI", anthropic: "Anthropic" } as const;
+const PROVIDER_NAME = {
+  openai: "OpenAI",
+  anthropic: "Anthropic",
+  google: "Google Gemini",
+} as const;
 const BROKER = {
   composio: { key: "COMPOSIO_API_KEY", docs: `${DOCS}/plugins/composio.md` },
   arcade: { key: "ARCADE_API_KEY", docs: `${DOCS}/plugins/arcade.md` },
@@ -560,7 +565,7 @@ export function modelVerdict(
  */
 export async function modelKeyOf(input: {
   plan: boolean;
-  provider: "openai" | "anthropic";
+  provider: "openai" | "anthropic" | "google";
   keyId: string;
   credentials: CredentialStatusReader;
   environment: Record<string, string | undefined>;
@@ -580,7 +585,12 @@ export async function modelKeyOf(input: {
       credential.revokedAt === null,
   );
   if (stored) return { source: "credential", stamp: `credential:${stored.id}` };
-  return input.environment[KEY_NAME[input.provider]]?.trim()
+  const environmentKey =
+    input.environment[KEY_NAME[input.provider]]?.trim() ||
+    (input.provider === "google"
+      ? input.environment.GEMINI_API_KEY?.trim()
+      : "");
+  return environmentKey
     ? { source: "environment", stamp: "environment" }
     : { source: null, stamp: null };
 }
@@ -641,7 +651,7 @@ export function createSetupSources(input: {
   config: DeploymentConfig;
   environment: Record<string, string | undefined>;
   model: {
-    provider: "openai" | "anthropic";
+    provider: "openai" | "anthropic" | "google";
     keyId: string;
     defaultModel: string;
     plan: boolean;

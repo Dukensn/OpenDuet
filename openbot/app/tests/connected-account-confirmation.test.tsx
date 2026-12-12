@@ -214,11 +214,11 @@ function everythingRendered(view: ReturnType<typeof render>): string {
   return `${view.container.textContent ?? ""}\n${view.container.innerHTML}`;
 }
 
-const PAGE = "Bots use this as you, and see only what you can see.";
+const PAGE = "Ton agent l'utilise pour toi et ne voit que ce que tu vois.";
 const CONNECTED =
-  "Signed in with Gmail. Bots you allow use your Gmail as you. Disconnecting removes their access everywhere.";
+  "Connecté avec Gmail. Ton agent utilise ton compte Gmail pour toi. Déconnecter lui retire l'accès partout.";
 const DISCONNECTED =
-  "No Bot can use this as you. Connecting takes you to Gmail to approve access.";
+  "Aucun agent ne peut l'utiliser à ta place. Tu vas passer sur Gmail pour donner l'accès.";
 
 // ---- 1 and 2: the sibling list, rendered ----
 
@@ -246,7 +246,7 @@ test("with no siblings NO sibling copy appears at all, not an empty block", asyn
     siblings: { siblings: [], unanswered: 0 },
   });
   const view = renderScreen();
-  await view.findByText("Disconnect");
+  await view.findByText("Déconnecter");
   // The read has happened, and answered empty.
   await new Promise((resolve) => setTimeout(resolve, 50));
   expect(siblingReads.length).toBeGreaterThan(0);
@@ -264,7 +264,7 @@ test("with no siblings NO sibling copy appears at all, not an empty block", asyn
 test("a Composio deployment always answers empty, so it draws no sibling copy either", async () => {
   install({ provider: "composio", connected: true });
   const view = renderScreen();
-  await view.findByText("Disconnect");
+  await view.findByText("Déconnecter");
   await new Promise((resolve) => setTimeout(resolve, 50));
   expect(view.container.textContent).not.toContain("also ends");
 });
@@ -288,11 +288,11 @@ test("the sibling list is not drawn once there is no account for a Disconnect to
   const view = renderScreen();
   /*
    * WAITED ON AS A RENDER SIGNAL AND NOT AS THE SUBJECT: this case is about the sibling list and
-   * the read behind it. It used to wait on "Connect", which this deployment no longer draws —
+   * the read behind it. It used to wait on "Connecter", which this deployment no longer draws —
    * Arcade authorizes per action, so the row withholds a whole-app Connect that could only reach
    * the adapter's refusal. The row's disconnected state is what is being waited for either way.
    */
-  await view.findByText("Approved per action");
+  await view.findByText("Approuvé action par action");
   expect(view.container.textContent).not.toContain("googledocs");
   expect(siblingReads.length).toBe(0);
 });
@@ -309,7 +309,7 @@ for (const connected of [true, false]) {
         siblings: { siblings: ["googledocs"], unanswered: 1 },
       });
       const view = renderScreen("?action=Gmail.ListEmails");
-      await view.findByText("You just authorized Gmail.ListEmails.");
+      await view.findByText("Tu viens d'autoriser Gmail.ListEmails.");
       if (connected && configured) await view.findByText(/googledocs/);
       const rendered = everythingRendered(view);
       expect(rendered).not.toMatch(/composio/i);
@@ -339,7 +339,7 @@ for (const provider of ["composio", "arcade"] as const) {
   test(`a connected page on ${provider} says what Bots do, and names no broker`, async () => {
     install({ provider, connected: true });
     const view = renderScreen();
-    await view.findByText("Disconnect");
+    await view.findByText("Déconnecter");
     const rendered = everythingRendered(view);
     expect(rendered).toContain(PAGE);
     expect(rendered).not.toMatch(/composio|arcade/i);
@@ -349,7 +349,7 @@ for (const provider of ["composio", "arcade"] as const) {
 test("a connected Composio page renders its sentences verbatim", async () => {
   install({ provider: "composio", connected: true });
   const view = renderScreen();
-  await view.findByText(/Disconnecting removes their access/);
+  await view.findByText(/Déconnecter lui retire l'accès/);
   const text = view.container.textContent ?? "";
   expect(text).toContain(PAGE);
   expect(text).toContain(CONNECTED);
@@ -358,7 +358,7 @@ test("a connected Composio page renders its sentences verbatim", async () => {
 test("a disconnected Composio page renders its sentences verbatim", async () => {
   install({ provider: "composio", connected: false });
   const view = renderScreen();
-  await view.findByText(/Connecting takes you to/);
+  await view.findByText(/Tu vas passer sur/);
   const text = view.container.textContent ?? "";
   expect(text).toContain(PAGE);
   expect(text).toContain(DISCONNECTED);
@@ -367,9 +367,9 @@ test("a disconnected Composio page renders its sentences verbatim", async () => 
 test("a disconnected Arcade page points at the action list, not at a Connect it does not draw", async () => {
   install({ provider: "arcade", connected: false });
   const view = renderScreen();
-  await view.findByText("Approved per action");
+  await view.findByText("Approuvé action par action");
   expect(view.container.textContent).toContain(
-    "No Bot can use this as you. Authorize the actions you want below.",
+    "Aucun agent ne peut l'utiliser à ta place. Autorise ci-dessous les actions que tu veux.",
   );
 });
 
@@ -379,14 +379,14 @@ test("a redirect carrying an action marks that action", async () => {
   install({ provider: "arcade", connected: true });
   const view = renderScreen("?action=Gmail.ListEmails");
   const marked = await view.findByRole("status");
-  expect(marked.textContent).toBe("You just authorized Gmail.ListEmails.");
+  expect(marked.textContent).toBe("Tu viens d'autoriser Gmail.ListEmails.");
   expect(marked.getAttribute("data-landed-action")).toBe("Gmail.ListEmails");
 });
 
 test("a landing without an action behaves as it did", async () => {
   install({ provider: "arcade", connected: true });
   const view = renderScreen();
-  await view.findByText("Disconnect");
+  await view.findByText("Déconnecter");
   expect(view.queryByRole("status")).toBeNull();
   expect(view.container.textContent).not.toContain("just authorized");
 });
